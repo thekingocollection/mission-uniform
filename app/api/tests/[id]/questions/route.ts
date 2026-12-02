@@ -23,6 +23,18 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
     .select("id,title,description,test_type,question_mode,subject_id,duration_minutes,total_questions,marks_per_question,negative_marking,status,is_previous_year,exam_year,exam_name,session_label,source_label")
     .eq("id", id).eq("status", "published").maybeSingle();
   if (error || !test) return NextResponse.json({ error: "Test not found or not published." }, { status: 404 });
+  // Enforce the same subject entitlement on the questions endpoint as on test start.
+  const trialEndsAt = new Date(new Date(userData.user.created_at).getTime() + 24 * 60 * 60 * 1000);
+  const trialActive = Number.isFinite(trialEndsAt.getTime()) && trialEndsAt.getTime() > Date.now();
+  const [{ data: subjectConfig }, { data: purchase }] = await Promise.all([
+    db.from("subject_access_settings").select("price_paise").eq("subject_id", test.subject_id).maybeSingle(),
+    db.from("student_subject_access").select("expires_at").eq("user_id", userData.user.id).eq("subject_id", test.subject_id).maybeSingle()
+  ]);
+  const paidAccessActive = Boolean(purchase && (!purchase.expires_at || new Date(purchase.expires_at).getTime() > Date.now()));
+  const freeForever = Number(subjectConfig?.price_paise) === 0;
+  if (!trialActive && !paidAccessActive && !freeForever) {
+    return NextResponse.json({ error: "Your 24-hour free access has ended. Unlock this subject with Premium to continue.", premium_required: true, trial_expires_at: trialEndsAt.toISOString() }, { status: 402 });
+  }
   const { data: subject } = await db.from("subjects").select("name_en,name_hi").eq("id", test.subject_id).maybeSingle();
   const testWithSubject = { ...test, negative_marking: 0.25, subject_name_en: subject?.name_en || "", subject_name_or: subject?.name_hi || "" };
   if (test.question_mode === "subject_random") {

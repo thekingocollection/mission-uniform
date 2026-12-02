@@ -37,10 +37,17 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
         return NextResponse.json({error:"One or more selected answers are invalid."},{status:400});
     }
     const {data:test,error:testError}=await db.from("test_papers")
-      .select("title,marks_per_question").eq("id",id).single();
+      .select("title,marks_per_question,duration_minutes").eq("id",id).single();
     // Apply one consistent negative-marking rule to every mock test.
     const negativeMarking = 0.25;
     if(testError)throw new Error(testError.message);
+    if (!attempt.is_submitted && Number(test.duration_minutes) > 0) {
+      const startedAtMs = new Date(attempt.started_at).getTime();
+      const deadlineMs = startedAtMs + Number(test.duration_minutes) * 60 * 1000 + 60 * 1000;
+      if (!Number.isFinite(startedAtMs) || Date.now() > deadlineMs) {
+        return NextResponse.json({ error: "The test time has expired. Your answers can no longer be submitted." }, { status: 409 });
+      }
+    }
     const {data:paper}=await db.from("test_papers").select("subject_id").eq("id",id).maybeSingle();
     const {data:subject}=paper?.subject_id ? await db.from("subjects").select("name_en,name_hi").eq("id",paper.subject_id).maybeSingle() : {data:null};
     const isOdiaGrammar=/odia\s*(grammar|language)|ଓଡ଼ିଆ\s*(ବ୍ୟାକରଣ|ଭାଷା)/i.test(String(subject?.name_en||subject?.name_hi||""));

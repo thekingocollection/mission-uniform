@@ -1,6 +1,5 @@
 import { isRegisteredStudentDevice } from "@/lib/verify-student-device";
 import { NextRequest, NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
 import { getServiceSupabase } from "@/lib/server-supabase";
 
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
@@ -12,10 +11,6 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const {data:userData,error:authError}=await service.auth.getUser(token);
     if(authError||!userData.user)return NextResponse.json({error:"Your login session has expired. Please login again."},{status:401});
     if (!(await isRegisteredStudentDevice(req, userData.user.id))) return NextResponse.json({error:"This account is not active on this registered device."},{status:403});
-    const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-    if(!url||!anon)return NextResponse.json({error:"Supabase public key is not configured."},{status:500});
-    const studentDb=createClient(url,anon,{global:{headers:{Authorization:"Bearer "+token}},auth:{autoRefreshToken:false,persistSession:false}});
     const {id}=await params;
     const {data: targetTest,error: targetError}=await service.from("test_papers").select("id,subject_id,question_mode").eq("id",id).eq("status","published").maybeSingle();
     if(targetError||!targetTest)return NextResponse.json({error:"Test not found or not published."},{status:404});
@@ -55,7 +50,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const questionCount=rawCount===undefined||rawCount===null?null:Number(rawCount);
     if(questionCount!==null&&(!Number.isInteger(questionCount)||questionCount<1||questionCount>100))
       return NextResponse.json({error:"Question count must be between 1 and 100."},{status:400});
-    const {data:started,error}=await studentDb.rpc("start_mock_test_attempt",{p_test_id:id,p_question_count:questionCount});
+    const {data:started,error}=await service.rpc("start_mock_test_attempt_for_user",{p_test_id:id,p_question_count:questionCount,p_user_id:userData.user.id});
     if(error)return NextResponse.json({error:error.message},{status:400});
     const questions=(started?.questions??[]).map((q:any)=>({
       id:q.id,question_hi:q.question_hi,question_or:q.question_or,question_en:q.question_en,

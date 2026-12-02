@@ -35,7 +35,9 @@ returns jsonb
 language plpgsql
 security definer
 set search_path = public, pg_temp
-as $$
+as $
+declare
+  result jsonb;
 begin
   if auth.role() is distinct from 'service_role' then
     raise exception 'This operation must be called by the trusted server';
@@ -49,7 +51,24 @@ begin
   -- the attempt to its owner. Set the verified user id for this transaction.
   perform set_config('request.jwt.claim.sub', p_user_id::text, true);
 
-  return public.start_mock_test_attempt(p_test_id, p_question_count);
+  -- Support either known deployed signature. The two-argument version supports
+  -- custom question counts; the one-argument version is the legacy fallback.
+  if to_regprocedure('public.start_mock_test_attempt(uuid,integer)') is not null then
+    execute 'select public.start_mock_test_attempt($1, $2)'
+      into result
+      using p_test_id, p_question_count;
+  elsif to_regprocedure('public.start_mock_test_attempt(uuid)') is not null then
+    if p_question_count is not null then
+      raise exception 'Custom question count is not supported by the deployed test engine';
+    end if;
+    execute 'select public.start_mock_test_attempt($1)'
+      into result
+      using p_test_id;
+  else
+    raise exception 'Test start engine is not installed';
+  end if;
+
+  return result;
 end;
 $$;
 

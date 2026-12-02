@@ -48,9 +48,10 @@ This migration is prepared only. It has NOT been applied to Supabase.
 
 - Test start API now calls a new service-role-only RPC wrapper after the API verifies
   the user's bearer session, registered device, trial and paid/free subject access.
-- The migration revokes direct execution of all existing
+- The wrapper migration grants the new wrapper only to `service_role`.
+  A separate follow-up migration revokes direct execution of existing
   `start_mock_test_attempt` overloads from `PUBLIC`, `anon` and
-  `authenticated`, then grants the wrapper only to `service_role`.
+  `authenticated`.
 - The wrapper supports either the two-argument or legacy one-argument RPC signature.
 - The questions API now applies the same 24-hour trial / paid access / free-subject
   gate as test start.

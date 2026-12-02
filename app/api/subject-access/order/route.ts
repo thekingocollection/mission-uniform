@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     const { data: current } = await db.from("student_subject_access").select("expires_at").eq("user_id", user.id).eq("subject_id", subject_id).maybeSingle();
     if (current && (!current.expires_at || new Date(current.expires_at).getTime() > Date.now())) return NextResponse.json({ error: "You already have active access to this subject." }, { status: 409 });
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+    const keyId = process.env.RAZORPAY_KEY_ID;
     const keySecret = process.env.RAZORPAY_KEY_SECRET;
     if (!keyId || !keySecret) return NextResponse.json({ error: "Online payment is not configured yet. Please contact support." }, { status: 503 });
     const amount = cfg?.price_paise ?? 2900;

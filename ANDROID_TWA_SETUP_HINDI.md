@@ -1,0 +1,46 @@
+# MISSION UNIFORM — Android TWA APK setup (Hindi)
+
+## तय की गई जानकारी
+- App name: MISSION UNIFORM
+- Android application ID: com.missionuniform.app
+- Production host: mission-uniform.onrender.com
+- Production origin: https://mission-uniform.onrender.com
+- Build approach: Trusted Web Activity (TWA) using Bubblewrap
+
+## इस branch में तैयार बदलाव
+1. public/manifest.webmanifest को standalone MISSION UNIFORM app manifest बनाया गया।
+2. app/layout.tsx में manifest, app icon और theme metadata जोड़ा गया।
+3. middleware.ts में manifest, service worker और .well-known/assetlinks.json को login redirect से सार्वजनिक छूट दी गई।
+
+## APK से पहले जरूरी काम
+1. इस branch का build और deployment review/test करें। अभी production पर deploy नहीं किया गया है।
+2. Deploy के बाद https://mission-uniform.onrender.com/manifest.webmanifest को बिना login JSON के रूप में खोलकर verify करें।
+3. Android के लिए 192x192 और 512x512 PNG app icons तैयार करें। अभी manifest में मौजूदा SVG logo है; Bubblewrap के लिए PNG icons final करें।
+4. Bubblewrap CLI से TWA project initialize करें और package ID com.missionuniform.app रखें।
+5. Android signing key बनाएं और backup सुरक्षित रखें। Keystore/password GitHub पर commit न करें।
+6. Signed APK/AAB से SHA-256 certificate fingerprint निकालें।
+7. उसी fingerprint के साथ public/.well-known/assetlinks.json बनाएं। Fingerprint अनुमान से न डालें।
+8. Deploy के बाद assetlinks.json URL को बिना login खोलकर verify करें।
+9. Debug APK बनाकर Android phone पर login, navigation, test timer, submission, payment flow और back button test करें।
+
+## Bubblewrap commands (Node.js + Java + Android SDK वाले PC पर)
+```bash
+npm install -g @bubblewrap/cli
+bubblewrap doctor
+bubblewrap init --manifest https://mission-uniform.onrender.com/manifest.webmanifest
+```
+
+Prompts में package ID com.missionuniform.app, app name MISSION UNIFORM, host mission-uniform.onrender.com और start URL / रखें।
+
+Generated TWA project folder में:
+```bash
+bubblewrap build
+```
+
+Bubblewrap version के अनुसार prompts/commands बदल सकते हैं; installed CLI के prompts follow करें।
+
+## Rollout safety
+- यह branch production site, Render settings, Supabase या main branch को नहीं बदलती।
+- assetlinks.json final तभी होगा जब release signing certificate का SHA-256 fingerprint उपलब्ध हो।
+- Public release से पहले privacy policy, screenshots, content rating और Android device testing जरूरी हैं।
+- Student login/device verification और test security server-side ही रखें।

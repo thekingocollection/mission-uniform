@@ -7,25 +7,6 @@
 
 begin;
 
-do $$
-declare
-  fn record;
-begin
-  for fn in
-    select p.oid::regprocedure as signature
-    from pg_proc p
-    join pg_namespace n on n.oid = p.pronamespace
-    where n.nspname = 'public'
-      and p.proname = 'start_mock_test_attempt'
-  loop
-    execute format(
-      'revoke all privileges on function %s from public, anon, authenticated',
-      fn.signature
-    );
-  end loop;
-end
-$$;
-
 create or replace function public.start_mock_test_attempt_for_user(
   p_test_id uuid,
   p_question_count integer,

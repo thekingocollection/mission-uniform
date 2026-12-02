@@ -1,0 +1,65 @@
+name: Android TWA debug APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-twa-debug-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-debug-apk:
+    name: Build MISSION UNIFORM debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Ensure this workflow runs only from android-twa
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" != "refs/heads/android-twa" ]]; then
+            echo "::error::Run this workflow from the android-twa branch only."
+            exit 1
+          fi
+
+      - name: Checkout android-twa branch
+        uses: actions/checkout@v4
+        with:
+          ref: android-twa
+
+      - name: Check Bubblewrap Android project exists
+        shell: bash
+        run: |
+          if [[ ! -f android-twa/gradlew ]]; then
+            echo "::error::The generated Bubblewrap Android project is missing."
+            echo "One-time setup required: generate the TWA project with Bubblewrap and commit its source (never commit a keystore or passwords) under android-twa/."
+            exit 1
+          fi
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK components
+        run: sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        working-directory: android-twa
+        run: |
+          chmod +x ./gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mission-uniform-debug-apk
+          path: android-twa/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7

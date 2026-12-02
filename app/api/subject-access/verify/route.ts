@@ -25,7 +25,8 @@ export async function POST(req: NextRequest) {
     if (txError || !transaction) return NextResponse.json({ error: "Payment order not found." }, { status: 404 });
     if (transaction.status === "paid") return NextResponse.json({ success: true, message: "Access already activated." });
 
-    const keyId = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!;
+    const keyId = process.env.RAZORPAY_KEY_ID;
+    if (!keyId) return NextResponse.json({ error: "Payment verification is not configured." }, { status: 503 });
     const paymentResponse = await fetch("https://api.razorpay.com/v1/payments/" + encodeURIComponent(razorpay_payment_id), {
       headers: { Authorization: "Basic " + Buffer.from(keyId + ":" + secret).toString("base64") }
     });

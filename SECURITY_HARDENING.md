@@ -44,6 +44,26 @@ This migration is prepared only. It has NOT been applied to Supabase.
 7. Inspect effective grants, including inherited/PUBLIC grants, after applying
    the migration in a controlled test project.
 
+## Additional branch changes prepared
+
+- Test start API now calls a new service-role-only RPC wrapper after the API verifies
+  the user's bearer session, registered device, trial and paid/free subject access.
+- The migration revokes direct execution of all existing
+  `start_mock_test_attempt` overloads from `PUBLIC`, `anon` and
+  `authenticated`, then grants the wrapper only to `service_role`.
+- The wrapper supports either the two-argument or legacy one-argument RPC signature.
+- The questions API now applies the same 24-hour trial / paid access / free-subject
+  gate as test start.
+- Razorpay order and verification routes now read the server-only
+  `RAZORPAY_KEY_ID` variable, matching the Render variable name reported during audit.
+- Test submission now checks the server-side deadline using the saved attempt start
+  time and test duration, with a 60-second network grace period.
+
+These changes are code/migration files on this branch only. They have not been built,
+automated-tested, run against a staging Supabase project, or deployed. The RPC wrapper
+migration must be tested against the exact production function signature before any
+database rollout.
+
 ## Other open findings
 
 - `start_mock_test_attempt` is SECURITY DEFINER and is granted to authenticated;

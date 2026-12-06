@@ -42,7 +42,7 @@ export default function Dashboard() {
       if (!sb) throw new Error("Student portal is temporarily unavailable.");
       const { data: { session } } = await sb.auth.getSession();
       if (!session) throw new Error("Please sign in again to view your dashboard.");
-      const response = await fetch("/api/student-dashboard", {
+      const response = await fetch("/api/student/dashboard", {
         headers: { Authorization: "Bearer " + session.access_token },
         cache: "no-store",
       });

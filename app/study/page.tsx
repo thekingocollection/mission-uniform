@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import type { FormEvent } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
 
 type Subject = { id: string; name_en: string; name_hi: string | null; name_or: string | null };

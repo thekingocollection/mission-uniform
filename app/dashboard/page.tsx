@@ -17,7 +17,7 @@ type DashboardData = {
 const navigation = [
   { label: "Home", href: "/dashboard", icon: "⌂" },
   { label: "Jobs", href: "/job-alerts", icon: "▤" },
-  { label: "Study", href: "/study", icon: "◷", soon: true },
+  { label: "Study", href: "/study", icon: "◷" },
   { label: "Fitness", href: "/fitness", icon: "⌁", soon: true },
   { label: "Mock Tests", href: "/subject-mock-test", icon: "✦" },
   { label: "Profile", href: "/profile", icon: "◎" },

@@ -12,7 +12,7 @@ type Job={
  fee_sc_st:number|null;fee_obc:number|null;vacancy_status:string;last_verified_at:string|null;
 };
 type Update={id:string;job_id:string|null;update_type:string;title:string;details:string|null;official_url:string|null;notification_pdf_url:string|null;published_at:string|null;created_at:string};
-const dateText=(v:string|null)=>v?new Date(v+"T00:00:00+05:30").toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"Not announced";
+const dateText=(v:string|null)=>v?new Date(v.length===10?v+"T00:00:00+05:30":v).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"}):"Not announced";
 const rupees=(v:number|null)=>v===null||v===undefined?"Not specified":"₹"+Number(v).toLocaleString("en-IN");
 const expired=(v:string|null)=>!!v&&new Date(v+"T23:59:59+05:30").getTime()<Date.now();
 

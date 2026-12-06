@@ -7,7 +7,7 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 type DashboardData = {
   student: { name: string; language: string };
   tests: { completedToday: number; completedThisWeek: number; publishedAvailable: number; bestScore: number; weeklyAccuracy: number | null };
-  study: { tracked: boolean; message: string };
+  study: { tracked: boolean; secondsToday: number; minutesToday: number; plannedMinutesToday: number; completedTasksToday: number; totalTasksToday: number };
   fitness: { tracked: boolean; message: string };
   upcomingExam: { name: string; date: string } | null;
   verifiedJobs: { id: string; title: string; organization: string | null; last_date: string | null; official_url: string | null }[];
@@ -100,7 +100,7 @@ export default function Dashboard() {
 
         <div className="mu-v2-section-heading"><div><span>YOUR DAILY ROUTINE</span><h2>Study & fitness</h2></div></div>
         <section className="mu-v2-feature-grid">
-          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">◷</div><span className="mu-v2-feature-status">NEXT PHASE</span><h3>Study Planner</h3><p>Daily timetable, study timer, revision reminders and saved study reports.</p><small>Study records are not yet enabled. No study hours are estimated.</small></article>
+          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">◷</div><span className="mu-v2-feature-status">LIVE</span><h3>Study Planner</h3><p>Today: {loading ? "—" : Math.floor((data?.study.secondsToday || 0) / 3600) + "h " + Math.floor(((data?.study.secondsToday || 0) % 3600) / 60) + "m"} focused · {loading ? "—" : (data?.study.completedTasksToday || 0) + "/" + (data?.study.totalTasksToday || 0) + " tasks complete"}.</p><small>{loading ? "Loading saved study records…" : (data?.study.plannedMinutesToday || 0) + " planned minutes today. Open Study Planner to manage your timetable and timer."}</small><Link href="/study">Open Study Planner ↗</Link></article>
           <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">⌁</div><span className="mu-v2-feature-status">NEXT PHASE</span><h3>Fitness Tracker</h3><p>Running distance, steps, workouts and physical preparation progress.</p><small>GPS and step records are not yet enabled. No activity is fabricated.</small></article>
           <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">▣</div><span className="mu-v2-feature-status">LIVE</span><h3>Mock Test Practice</h3><p>Continue your exam preparation with published practice papers and subject tests.</p><Link href="/subject-mock-test">Open mock tests ↗</Link></article>
         </section>

@@ -7446,3 +7446,9 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .mu-study-footnote{margin:13px 0;color:#9aa4b2;font-size:9px;line-height:1.6}
 @media(max-width:900px){.mu-study-layout{grid-template-columns:1fr}.mu-study-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.mu-study-hero{align-items:flex-start;flex-direction:column;padding:21px}.mu-study-timer{align-items:flex-start;min-width:0;width:100%;padding-top:14px;border-top:1px solid #ffffff20}.mu-study-timer>span{text-align:left}.mu-study-panel{padding:14px}.mu-study-panel-head{align-items:flex-start;flex-direction:column}.mu-study-tabs{width:100%}.mu-study-tabs button{flex:1}.mu-study-note-form{grid-template-columns:1fr}.mu-study-note-form textarea{grid-column:auto}.mu-study-note-list{grid-template-columns:1fr}.mu-study-task{align-items:flex-start;flex-wrap:wrap}.mu-study-task-main{flex-basis:calc(100% - 40px)}.mu-study-task-actions{margin-left:34px}}
+
+.mu-study-timer select{width:100%;max-width:225px;min-height:36px;padding:7px 9px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff12;color:#fff;font-size:10px}
+.mu-study-timer select option{color:#071426}
+.mu-study-subject-report{margin-top:16px}
+.mu-study-subject-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 3px;border-top:1px solid #edf0f4}
+.mu-study-subject-row span{color:#536174;font-size:11px}.mu-study-subject-row b{color:#0b1f3a;font-size:12px;font-variant-numeric:tabular-nums}

@@ -12,6 +12,20 @@ function indiaDayStart(now: Date) {
   return new Date(parts + "T00:00:00+05:30").toISOString();
 }
 
+function indiaDateOffset(value: string, offset: number) {
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day + offset));
+  return [date.getUTCFullYear(), String(date.getUTCMonth() + 1).padStart(2, "0"), String(date.getUTCDate()).padStart(2, "0")].join("-");
+}
+
+function currentStreak(days: Set<string>, today: string) {
+  let offset = days.has(today) ? 0 : -1;
+  if (!days.has(indiaDateOffset(today, offset))) return 0;
+  let count = 0;
+  while (days.has(indiaDateOffset(today, offset))) { count++; offset--; }
+  return count;
+}
+
 function indiaWeekStart(now: Date) {
   const parts = new Intl.DateTimeFormat("en-CA", {
     timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit",
@@ -43,6 +57,9 @@ export async function GET(req: NextRequest) {
     const dayStart = indiaDayStart(now);
     const weekStart = indiaWeekStart(now);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
+    const ninetyDaysStart = new Date(new Date(dayStart).getTime() - 90 * 24 * 60 * 60 * 1000).toISOString();
+    const ninetyDaysDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(new Date(dayStart).getTime() - 90 * 24 * 60 * 60 * 1000));
+    const weekStartDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(new Date(weekStart).getTime() + 330 * 60 * 1000));
 
     const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult, runningResult, fitnessResult, allAttemptsCountResult, jobsCountResult] = await Promise.all([
       db.from("profiles").select("full_name,preferred_language,role,student_code").eq("id", auth.user.id).maybeSingle(),
@@ -56,10 +73,10 @@ export async function GET(req: NextRequest) {
         .or("last_date.is.null,last_date.gte." + today)
         .order("last_date", { ascending: true, nullsFirst: false }).limit(5),
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
-        .eq("user_id", auth.user.id).gte("started_at", weekStart).lt("started_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false }).limit(500),
+        .eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).lt("started_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false }).limit(1000),
       db.from("study_tasks").select("id,target_minutes,status").eq("user_id", auth.user.id).eq("task_date", today).limit(200),
-      db.from("running_sessions").select("distance_meters,duration_seconds,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),
-      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(new Date(weekStart).getTime() + 330 * 60 * 1000))).lte("log_date", today).limit(500),
+      db.from("running_sessions").select("distance_meters,duration_seconds,started_at").eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).limit(1000),
+      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", ninetyDaysDate).lte("log_date", today).limit(1000),
       db.from("test_attempts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("is_submitted", true),
       db.from("job_alerts").select("id", { count: "exact", head: true }).eq("is_published", true).eq("is_verified", true).or("last_date.is.null,last_date.gte." + today),
     ]);
@@ -86,15 +103,26 @@ export async function GET(req: NextRequest) {
       return { startedAt: new Date(session.started_at).getTime(), seconds: Number(session.accumulated_seconds || 0) + running };
     });
     const studySecondsToday = studySeconds.filter(session => session.startedAt >= new Date(dayStart).getTime()).reduce((sum, session) => sum + session.seconds, 0);
-    const studySecondsWeek = studySeconds.reduce((sum, session) => sum + session.seconds, 0);
+    const studySecondsWeek = studySeconds.filter(session => session.startedAt >= new Date(weekStart).getTime()).reduce((sum, session) => sum + session.seconds, 0);
+    const studyDays = new Set<string>();
+    for (const session of studySeconds) {
+      if (session.seconds > 0) studyDays.add(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(session.startedAt)));
+    }
+    const studyStreakDays = currentStreak(studyDays, today);
     const todayTasks = studyTasksResult.data || [];
     const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);
     const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
     const runningRows = runningResult.data || [];
     const fitnessRows = fitnessResult.data || [];
     const stepsToday = fitnessRows.find(row => row.log_type === "steps" && row.log_date === today)?.quantity || 0;
-    const workoutsThisWeek = fitnessRows.filter(row => row.log_type === "workout").length;
-    const runningMetersThisWeek = runningRows.reduce((sum, row) => sum + Number(row.distance_meters || 0), 0);
+    const fitnessRowsThisWeek = fitnessRows.filter(row => row.log_date >= weekStartDate);
+    const workoutsThisWeek = fitnessRowsThisWeek.filter(row => row.log_type === "workout").length;
+    const runningRowsThisWeek = runningRows.filter(row => new Date(row.started_at).getTime() >= new Date(weekStart).getTime());
+    const runningMetersThisWeek = runningRowsThisWeek.reduce((sum, row) => sum + Number(row.distance_meters || 0), 0);
+    const fitnessDays = new Set<string>();
+    for (const run of runningRows) if (Number(run.distance_meters || 0) > 0) fitnessDays.add(new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(run.started_at)));
+    for (const log of fitnessRows) if (Number(log.quantity || 0) > 0) fitnessDays.add(log.log_date);
+    const fitnessStreakDays = currentStreak(fitnessDays, today);
     const weeklyWrong = attempts.reduce((sum, item) => sum + Number(item.wrong_count || 0), 0);
     const completedTests = allAttemptsCountResult.count || 0;
     const latestJobs = jobsResult.data || [];
@@ -121,11 +149,15 @@ export async function GET(req: NextRequest) {
         studyTasksToday: todayTasks.length,
         completedStudyTasksToday: completedStudyTasks,
         studyTargetMinutesToday: plannedStudyMinutes,
+        completedStudyMinutesToday: todayTasks.filter(task => task.status === "completed").reduce((sum, task) => sum + Number(task.target_minutes || 0), 0),
+        studyTargetCompletionPercent: plannedStudyMinutes ? Math.round(todayTasks.filter(task => task.status === "completed").reduce((sum, task) => sum + Number(task.target_minutes || 0), 0) / plannedStudyMinutes * 100) : null,
+        studyStreakDays,
         stepsToday: Number(stepsToday || 0),
         workoutsThisWeek,
         runningMetersWeek: runningMetersThisWeek,
-        runningDurationWeek: runningRows.reduce((sum, row) => sum + Number(row.duration_seconds || 0), 0),
-        runningSessionsThisWeek: runningRows.length,
+        runningDurationWeek: runningRowsThisWeek.reduce((sum, row) => sum + Number(row.duration_seconds || 0), 0),
+        runningSessionsThisWeek: runningRowsThisWeek.length,
+        fitnessStreakDays,
       },
       latestJobs,
       publishedJobCount,

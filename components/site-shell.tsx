@@ -9,7 +9,7 @@ import { SponsorBanner } from "@/components/sponsor-banner";
 const links = [
   ["Home", "/", "⌂"],
   ["Jobs", "/job-alerts", "▣"],
-  ["Study", "/study-planner", "▤"],
+  ["Study", "/study", "▤"],
   ["Fitness", "/fitness", "⌁"],
   ["Mock Tests", "/subject-mock-test", "✦"],
   ["Profile", "/profile", "◎"],
@@ -192,7 +192,7 @@ function StudentBottomNav() {
   const items = [
     ["Home", "/dashboard", "⌂"],
     ["Jobs", "/job-alerts", "▣"],
-    ["Study", "/study-planner", "▤"],
+    ["Study", "/study", "▤"],
     ["Fitness", "/fitness", "⌁"],
     ["Tests", "/subject-mock-test", "✦"],
     ["Profile", "/profile", "◎"],

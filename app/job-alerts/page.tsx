@@ -31,6 +31,7 @@ export default function Jobs(){
  const [busy,setBusy]=useState<string|null>(null);
  const [age,setAge]=useState("");
  const [studentQualification,setStudentQualification]=useState("");
+ const [studentCategory,setStudentCategory]=useState("General");
  const [eligibilityJob,setEligibilityJob]=useState<string|null>(null);
 
  async function load(){
@@ -72,18 +73,23 @@ export default function Jobs(){
  }
  function eligibility(job:Job){
   const years=Number(age);if(!age||!Number.isInteger(years)||years<14||years>100)return "Enter your age above to check the published age range.";
-  if(job.age_min!==null&&years<job.age_min)return "Age is below the published minimum. Check category relaxation in the official notice.";
-  if(job.age_max!==null&&years>job.age_max)return "Age is above the published maximum. Check category relaxation in the official notice.";
-  if(!job.qualification)return "Age range appears to match. Qualification is not specified in this record; verify the official notice.";
-  if(!studentQualification.trim())return "Age range appears to match. Enter your qualification and compare it with the official requirement.";
-  return "Age range appears to match. Qualification requirement: "+job.qualification+". Please verify exact equivalence and category relaxation in the official notice.";
+  const rule=job.category_eligibility?.[studentCategory]||{};
+  const minimum=rule.min_age??job.age_min;
+  const maximum=rule.max_age??(job.age_max===null?null:job.age_max+Number(rule.age_relaxation_years||0));
+  if(minimum!==null&&minimum!==undefined&&years<minimum)return "Age is below the published minimum for "+studentCategory+".";
+  if(maximum!==null&&maximum!==undefined&&years>maximum)return "Age is above the published maximum for "+studentCategory+". Check the official notice for any additional conditions.";
+  const required=rule.qualification||job.qualification;
+  const note=rule.notes?" Category note: "+rule.notes:"";
+  if(!required)return "Age range appears to match. Qualification is not specified in this record; verify the official notice."+note;
+  if(!studentQualification.trim())return "Age range appears to match. Enter your qualification and compare it with the official requirement: "+required+"."+note;
+  return "Age range appears to match. Required qualification: "+required+". Your qualification has not been automatically certified; verify exact equivalence in the official notice."+note;
  }
 
  return <main className="content-wrap mu-jobs-page mu-jobs-v2">
   <header className="mu-jobs-hero"><span className="mu-jobs-kicker">MISSION UNIFORM OP · RECRUITMENT DESK</span><h1>Government Job Portal</h1><p>Verified government recruitment notices, official documents, deadlines and application links. Free for every student.</p><div className="mu-jobs-stats"><span><b>{jobs.length}</b> Verified vacancies</span><span><b>{openCount}</b> Current opportunities</span><span><b>{bookmarks.length}</b> Saved jobs</span></div></header>
   <section className="mu-jobs-toolbar mu-jobs-toolbar-v2"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search job, department or qualification…" aria-label="Search vacancies"/><select value={category} onChange={e=>setCategory(e.target.value)}><option value="all">All categories</option>{categories.map(x=><option key={x}>{x}</option>)}</select><select value={state} onChange={e=>setState(e.target.value)}><option value="all">All states</option>{states.map(x=><option key={x}>{x}</option>)}</select><select value={qualification} onChange={e=>setQualification(e.target.value)}><option value="all">Any qualification</option>{["10th","12th","Graduate","Diploma","ITI","Post Graduate"].map(x=><option key={x}>{x}</option>)}</select><button type="button" className={bookmarkedOnly?"active":""} onClick={()=>setBookmarkedOnly(v=>!v)}>☆ Bookmarked</button><button type="button" className="mu-jobs-refresh" onClick={()=>void load()} disabled={loading}>↻ Refresh</button></section>
   {error&&<div className="mu-jobs-message" role="alert">{error}</div>}{message&&<div className="mu-jobs-message" role="status">{message}</div>}
-  <section className="mu-jobs-eligibility"><div><span>PRELIMINARY ELIGIBILITY CHECK</span><h2>Check your age range</h2><p>This is only a screening aid. The official recruitment notice is final.</p></div><label>Your age<input type="number" min="14" max="100" value={age} onChange={e=>setAge(e.target.value)} placeholder="e.g. 22"/></label><label>Your qualification<input value={studentQualification} onChange={e=>setStudentQualification(e.target.value)} placeholder="e.g. 12th pass"/></label></section>
+  <section className="mu-jobs-eligibility"><div><span>PRELIMINARY ELIGIBILITY CHECK</span><h2>Check your age range</h2><p>This is only a screening aid. The official recruitment notice is final.</p></div><label>Your age<input type="number" min="14" max="100" value={age} onChange={e=>setAge(e.target.value)} placeholder="e.g. 22"/></label><label>Category<select value={studentCategory} onChange={e=>setStudentCategory(e.target.value)}><option>General</option><option>SC</option><option>ST</option><option>OBC</option><option>EWS</option></select></label><label>Your qualification<input value={studentQualification} onChange={e=>setStudentQualification(e.target.value)} placeholder="e.g. 12th pass"/></label></section>
   <section className="mu-jobs-updates"><div className="mu-jobs-subhead"><div><span>OFFICIAL UPDATES</span><h2>Admit cards & results</h2></div></div>{updates.length?updates.slice(0,6).map(u=><article key={u.id}><span>{u.update_type.replace("_"," ").toUpperCase()}</span><div><b>{u.title}</b><small>{u.details||"Official recruitment update"} · {dateText(u.published_at||u.created_at)}</small></div>{u.notification_pdf_url&&<a href={u.notification_pdf_url} target="_blank" rel="noopener noreferrer">PDF ↗</a>}{u.official_url&&<a href={u.official_url} target="_blank" rel="noopener noreferrer">Official link ↗</a>}</article>):<p>No verified admit-card or result updates are published currently.</p>}</section>
   <div className="mu-jobs-subhead"><div><span>VERIFIED RECRUITMENT</span><h2>Available vacancies</h2></div><small>{visible.length} results</small></div>
   {loading?<div className="mu-jobs-empty">Loading verified vacancies…</div>:visible.length===0?<div className="mu-jobs-empty"><b>No matching verified vacancies.</b><p>Try clearing filters or check again later.</p></div>:<section className="mu-jobs-list">{visible.map(job=><article className="mu-job-card mu-job-card-v2" key={job.id}>

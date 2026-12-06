@@ -26,9 +26,15 @@ export async function POST(req: NextRequest) {
     event_id: eventId, event_type: eventType, order_id: orderId, payment_id: paymentId, payload, status: "received",
   });
   if (insertError) {
-    if (insertError.code === "23505") return NextResponse.json({ success: true, duplicate: true });
-    console.error("RAZORPAY_WEBHOOK_EVENT_INSERT_ERROR", insertError);
-    return NextResponse.json({ error: "Could not record webhook event." }, { status: 500 });
+    if (insertError.code === "23505") {
+      const { data: existingEvent } = await db.from("razorpay_webhook_events").select("status").eq("event_id", eventId).maybeSingle();
+      if (existingEvent?.status === "processed" || existingEvent?.status === "ignored") return NextResponse.json({ success: true, duplicate: true });
+      const { error: retryError } = await db.from("razorpay_webhook_events").update({ status: "received", payload, error_message: null }).eq("event_id", eventId);
+      if (retryError) return NextResponse.json({ error: "Could not resume webhook processing." }, { status: 500 });
+    } else {
+      console.error("RAZORPAY_WEBHOOK_EVENT_INSERT_ERROR", insertError);
+      return NextResponse.json({ error: "Could not record webhook event." }, { status: 500 });
+    }
   }
   try {
     if (eventType === "payment.captured") {

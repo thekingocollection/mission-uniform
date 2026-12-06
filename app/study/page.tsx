@@ -11,7 +11,7 @@ type Note = { id: string; title: string; content: string; subject_id: string | n
 function indiaDate(date = new Date()) {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
 }
-function dateOffset(offset: number) {
+function indiaWeekdayOffset() {\n  const weekday = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Kolkata", weekday: "short" }).format(new Date());\n  return ({ Mon: 0, Tue: 1, Wed: 2, Thu: 3, Fri: 4, Sat: 5, Sun: 6 } as Record<string, number>)[weekday] ?? 0;\n}\nfunction dateOffset(offset: number) {
   const [y,m,d] = indiaDate().split("-").map(Number);
   const date = new Date(Date.UTC(y,m-1,d+offset));
   return [date.getUTCFullYear(),String(date.getUTCMonth()+1).padStart(2,"0"),String(date.getUTCDate()).padStart(2,"0")].join("-");
@@ -76,10 +76,10 @@ export default function StudyPlannerPage() {
 
   const subjectName = (id:string|null) => subjects.find(s=>s.id===id)?.name_en || "General study";
   const today = indiaDate();
-  const visibleTasks = useMemo(()=>tasks.filter(t=>view==="today"?t.task_date===today:view==="week"?t.task_date>=dateOffset(-((new Date().getDay()+6)%7))&&t.task_date<=dateOffset(6-((new Date().getDay()+6)%7)):t.task_date.slice(0,7)===today.slice(0,7)),[tasks,view,today]);
+  const visibleTasks = useMemo(()=>tasks.filter(t=>view==="today"?t.task_date===today:view==="week"?t.task_date>=dateOffset(-indiaWeekdayOffset())&&t.task_date<=dateOffset(6-indiaWeekdayOffset()):t.task_date.slice(0,7)===today.slice(0,7)),[tasks,view,today]);
   const completedSessions = sessions.filter(s=>s.status==="completed");
-  const weekSeconds = completedSessions.filter(s=>s.ended_at && s.ended_at>=new Date(Date.now()-7*86400000).toISOString()).reduce((n,s)=>n+s.accumulated_seconds,0);
-  const monthSeconds = completedSessions.filter(s=>s.ended_at && s.ended_at.slice(0,7)===today.slice(0,7)).reduce((n,s)=>n+s.accumulated_seconds,0);
+  const weekSeconds = completedSessions.filter(s=>s.ended_at && s.ended_at>=new Date(dateOffset(-indiaWeekdayOffset())+"T00:00:00+05:30").toISOString()).reduce((n,s)=>n+s.accumulated_seconds,0);
+  const monthSeconds = completedSessions.filter(s=>s.ended_at && indiaDate(new Date(s.ended_at)).slice(0,7)===today.slice(0,7)).reduce((n,s)=>n+s.accumulated_seconds,0);
   const todayTasks = tasks.filter(t=>t.task_date===today);
   const completedToday = todayTasks.filter(t=>t.status==="completed").length;
   const plannedToday = todayTasks.reduce((n,t)=>n+t.target_minutes,0);

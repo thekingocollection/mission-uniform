@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     const weekStart = indiaWeekStart(now);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 
-    const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult] = await Promise.all([
+    const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult, runningResult, fitnessResult] = await Promise.all([
       db.from("profiles").select("full_name,preferred_language,role").eq("id", auth.user.id).maybeSingle(),
       db.from("test_attempts")
         .select("id,score,correct_count,wrong_count,total_questions,submitted_at")
@@ -57,14 +57,14 @@ export async function GET(req: NextRequest) {
         .order("last_date", { ascending: true, nullsFirst: false }).limit(4),
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
         .gte("started_at", dayStart).order("started_at", { ascending: false }).limit(200),
-      db.from("study_tasks").select("id,target_minutes,status").eq("task_date", today).limit(200),
+      db.from("study_tasks").select("id,target_minutes,status").eq("task_date", today).limit(200),\n      db.from("running_sessions").select("distance_meters,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),\n      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", today).limit(200),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (attemptsResult.error) throw attemptsResult.error;
     if (testCountResult.error) throw testCountResult.error;
     if (jobsResult.error) throw jobsResult.error;
     if (studySessionsResult.error) throw studySessionsResult.error;
-    if (studyTasksResult.error) throw studyTasksResult.error;
+    if (studyTasksResult.error) throw studyTasksResult.error;\n    if (runningResult.error) throw runningResult.error;\n    if (fitnessResult.error) throw fitnessResult.error;
 
     const attempts = attemptsResult.data || [];
     const todaysAttempts = attempts.filter(item => item.submitted_at && item.submitted_at >= dayStart);
@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
     }, 0);
     const todayTasks = studyTasksResult.data || [];
     const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);
-    const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
+    const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;\n    const runningRows = runningResult.data || [];\n    const fitnessRows = fitnessResult.data || [];\n    const stepsToday = fitnessRows.find(row => row.log_type === "steps" && row.log_date === today)?.quantity || 0;\n    const workoutsThisWeek = fitnessRows.filter(row => row.log_type === "workout").length;\n    const runningMetersThisWeek = runningRows.reduce((sum, row) => sum + Number(row.distance_meters || 0), 0);
 
     return NextResponse.json({
       student: {
@@ -101,7 +101,7 @@ export async function GET(req: NextRequest) {
         completedTasksToday: completedStudyTasks,
         totalTasksToday: todayTasks.length,
       },
-      fitness: { tracked: false, message: "Fitness tracking will be enabled in a later development phase." },
+      fitness: { tracked: true, stepsToday, runningMetersThisWeek, runningSessionsThisWeek: runningRows.length, workoutsThisWeek },
       upcomingExam: null,
       verifiedJobs: jobsResult.data || [],
       generatedAt: now.toISOString(),

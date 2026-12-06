@@ -9,6 +9,8 @@ type FitnessLog = { id:string; log_date:string; log_type:"steps"|"workout"; exer
 type Point = {lat:number;lng:number;accuracy:number};
 type LiveRun = {startedAt:number;points:Point[];distanceMeters:number};
 const dateIndia=(d=new Date())=>new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata",year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+function indiaWeekdayOffset(){const weekday=new Intl.DateTimeFormat("en-US",{timeZone:"Asia/Kolkata",weekday:"short"}).format(new Date());return ({Mon:0,Tue:1,Wed:2,Thu:3,Fri:4,Sat:5,Sun:6} as Record<string,number>)[weekday]??0;}
+function dateOffset(offset:number){const [y,m,d]=dateIndia().split("-").map(Number);const x=new Date(Date.UTC(y,m-1,d+offset));return [x.getUTCFullYear(),String(x.getUTCMonth()+1).padStart(2,"0"),String(x.getUTCDate()).padStart(2,"0")].join("-");}
 const fmt=(seconds:number)=>{const n=Math.max(0,Math.floor(seconds));const h=Math.floor(n/3600),m=Math.floor(n%3600/60),s=n%60;return h?`${h}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`:`${m}:${String(s).padStart(2,"0")}`;};
 const km=(meters:number)=>(meters/1000).toFixed(2);
 function haversine(a:Point,b:Point){const rad=(x:number)=>x*Math.PI/180;const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);const q=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q));}
@@ -51,7 +53,7 @@ export default function FitnessPage(){
 
   const today=dateIndia();
   const todaySteps=logs.find(x=>x.log_type==="steps"&&x.log_date===today)?.quantity||0;
-  const weekStart=dateIndia(new Date(Date.now()-((new Date().getDay()+6)%7)*86400000));
+  const weekStart=dateOffset(-indiaWeekdayOffset());
   const weekRuns=runs.filter(r=>r.started_at>=new Date(weekStart+"T00:00:00+05:30").toISOString());
   const monthRuns=runs.filter(r=>dateIndia(new Date(r.started_at)).slice(0,7)===today.slice(0,7));
   const weekMeters=weekRuns.reduce((n,r)=>n+Number(r.distance_meters),0);
@@ -78,7 +80,7 @@ export default function FitnessPage(){
       if(last){add=haversine(last,point);const seconds=(position.timestamp-(current as any).lastTimestamp||0)/1000;if(seconds>0&&add/seconds>12){setGpsStatus("Ignoring an inaccurate GPS jump.");return;}}
       const next={...current,points:[...current.points,point],distanceMeters:current.distanceMeters+add};
       (next as any).lastTimestamp=position.timestamp;liveRef.current=next;setLiveRun(next);setGpsStatus("GPS tracking active");
-    },err=>{setGpsStatus("GPS error");setError(err.code===1?"Location permission denied. Allow location access or enter your run manually.":err.code===2?"GPS position unavailable. Move outdoors or use manual entry.":"GPS timed out. Try again or use manual entry.");},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
+    },err=>{setGpsStatus("GPS error");setError(err.code===1?"Location permission denied. Allow location access or enter your run manually.":err.code===2?"GPS position unavailable. Move outdoors or use manual entry.":"GPS timed out. Try again or use manual entry.");if(err.code===1){if(watchRef.current!==null)navigator.geolocation.clearWatch(watchRef.current);watchRef.current=null;liveRef.current=null;setLiveRun(null);}},{enableHighAccuracy:true,maximumAge:0,timeout:15000});
   }
 
   async function stopGps(){
@@ -99,7 +101,7 @@ export default function FitnessPage(){
     e.preventDefault();setSaving(true);setError("");setMessage("");
     try{const distance=Number(manualKm),minutes=Number(manualMinutes);if(!Number.isFinite(distance)||distance<=0||distance>100||!Number.isFinite(minutes)||minutes<=0||minutes>1440)throw new Error("Enter a valid distance (0–100 km) and duration (1–1440 minutes).");
       const sb=client();const {data:{user}}=await sb.auth.getUser();if(!user)throw new Error("Please sign in again.");
-      const end=new Date(manualDate+"T18:00:00+05:30");const start=new Date(end.getTime()-minutes*60000);
+      const end=manualDate===today?new Date():new Date(manualDate+"T18:00:00+05:30");const start=new Date(end.getTime()-minutes*60000);
       const r=await sb.from("running_sessions").insert({user_id:user.id,started_at:start.toISOString(),ended_at:end.toISOString(),duration_seconds:Math.round(minutes*60),distance_meters:Math.round(distance*1000*100)/100,source:"manual",route_points:[]});
       if(r.error)throw r.error;setManualKm("");setManualMinutes("");await load();setMessage("Manual run saved.");
     }catch(e){setError(e instanceof Error?e.message:"Could not save run.");}finally{setSaving(false);}

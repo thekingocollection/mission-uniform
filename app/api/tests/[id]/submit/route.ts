@@ -1,6 +1,7 @@
 import { isRegisteredStudentDevice } from "@/lib/verify-student-device";
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceSupabase } from "@/lib/server-supabase";
+import { getPremiumAccess } from "@/lib/premium-access";
 
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
   try {
@@ -12,6 +13,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const user=userData.user;
     if(authError||!user)return NextResponse.json({error:"Your login session has expired. Please login again."},{status:401});
     if (!(await isRegisteredStudentDevice(req, user.id))) return NextResponse.json({error:"This account is not active on this registered device."},{status:403});
+    const premiumAccess = await getPremiumAccess(db, user.id);
     const {id}=await params;
     let body:any;
     try { body=await req.json(); }
@@ -82,7 +84,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
         p_wrong_count:wrong,
         p_skipped_count:skipped,
         p_total_questions:total,
-        p_bypass_daily_limit:false
+        p_bypass_daily_limit:premiumAccess.isPremium
       });
       if(finalizeError){
         if(finalizeError.message?.includes("DAILY_LIMIT_REACHED")){

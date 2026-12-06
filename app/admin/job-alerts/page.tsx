@@ -75,13 +75,13 @@ export default function AdminJobAlerts(){
   const now=new Date().toISOString();
   const result=await sb.from("job_alerts").update({is_verified:value,verified_at:value?now:null,last_verified_at:value?now:job.last_verified_at}).eq("id",job.id);
   if(result.error)setMessage(result.error.message);
-  else{const history=await sb.from("job_verification_history").insert({job_id:job.id,action:value?"verified":"unverified",source_url:job.official_source_url||job.official_url,notes:value?"Admin marked the official source as verified.":"Verification revoked."});setMessage(history.error?"Status updated, history logging failed: "+history.error.message:value?"Vacancy marked verified.":"Verification revoked.");await load();}
+  else{const history=await sb.from("job_verification_history").insert({job_id:job.id,performed_by:adminUser?.id||null,action:value?"verified":"unverified",source_url:job.official_source_url||job.official_url,notes:value?"Admin marked the official source as verified.":"Verification revoked."});setMessage(history.error?"Status updated, history logging failed: "+history.error.message:value?"Vacancy marked verified.":"Verification revoked.");await load();}
   setBusy(false);
  }
  async function publish(job:Job,value:boolean){
   if(!sb)return;if(value&&!job.is_verified){setMessage("Verify the official source before publishing.");return;}
-  setBusy(true);const result=await sb.from("job_alerts").update({is_published:value,published:value}).eq("id",job.id);
-  if(result.error)setMessage(result.error.message);else{await sb.from("job_verification_history").insert({job_id:job.id,action:value?"published":"unpublished",source_url:job.official_source_url||job.official_url});setMessage(value?"Vacancy published to students.":"Vacancy unpublished.");await load();}
+  setBusy(true);const {data:{user:adminUser}}=await sb.auth.getUser();const result=await sb.from("job_alerts").update({is_published:value,published:value}).eq("id",job.id);
+  if(result.error)setMessage(result.error.message);else{await sb.from("job_verification_history").insert({job_id:job.id,performed_by:adminUser?.id||null,action:value?"published":"unpublished",source_url:job.official_source_url||job.official_url});setMessage(value?"Vacancy published to students.":"Vacancy unpublished.");await load();}
   setBusy(false);
  }
  async function remove(job:Job){if(!sb||!window.confirm("Delete this vacancy and its linked bookmarks/verification history?"))return;setBusy(true);const r=await sb.from("job_alerts").delete().eq("id",job.id);if(r.error)setMessage(r.error.message);else{setMessage("Vacancy deleted.");await load();}setBusy(false);}

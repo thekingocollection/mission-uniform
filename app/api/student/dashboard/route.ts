@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
         .eq("user_id", auth.user.id).gte("started_at", weekStart).lt("started_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false }).limit(500),
       db.from("study_tasks").select("id,target_minutes,status").eq("user_id", auth.user.id).eq("task_date", today).limit(200),
-      db.from("running_sessions").select("distance_meters,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),
+      db.from("running_sessions").select("distance_meters,duration_seconds,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),
       db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(new Date(weekStart).getTime() + 330 * 60 * 1000))).lte("log_date", today).limit(500),
       db.from("test_attempts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("is_submitted", true),
       db.from("job_alerts").select("id", { count: "exact", head: true }).eq("is_published", true).eq("is_verified", true).or("last_date.is.null,last_date.gte." + today),

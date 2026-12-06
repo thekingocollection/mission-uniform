@@ -8,7 +8,7 @@ type DashboardData = {
   student: { name: string; language: string };
   tests: { completedToday: number; completedThisWeek: number; publishedAvailable: number; bestScore: number; weeklyAccuracy: number | null };
   study: { tracked: boolean; secondsToday: number; minutesToday: number; plannedMinutesToday: number; completedTasksToday: number; totalTasksToday: number };
-  fitness: { tracked: boolean; message: string };
+  fitness: { tracked: boolean; stepsToday: number; runningMetersThisWeek: number; runningSessionsThisWeek: number; workoutsThisWeek: number };
   upcomingExam: { name: string; date: string } | null;
   verifiedJobs: { id: string; title: string; organization: string | null; last_date: string | null; official_url: string | null }[];
   generatedAt: string;
@@ -18,7 +18,7 @@ const navigation = [
   { label: "Home", href: "/dashboard", icon: "⌂" },
   { label: "Jobs", href: "/job-alerts", icon: "▤" },
   { label: "Study", href: "/study", icon: "◷" },
-  { label: "Fitness", href: "/fitness", icon: "⌁", soon: true },
+  { label: "Fitness", href: "/fitness", icon: "⌁" },
   { label: "Mock Tests", href: "/subject-mock-test", icon: "✦" },
   { label: "Profile", href: "/profile", icon: "◎" },
 ];
@@ -101,7 +101,7 @@ export default function Dashboard() {
         <div className="mu-v2-section-heading"><div><span>YOUR DAILY ROUTINE</span><h2>Study & fitness</h2></div></div>
         <section className="mu-v2-feature-grid">
           <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">◷</div><span className="mu-v2-feature-status">LIVE</span><h3>Study Planner</h3><p>Today: {loading ? "—" : Math.floor((data?.study.secondsToday || 0) / 3600) + "h " + Math.floor(((data?.study.secondsToday || 0) % 3600) / 60) + "m"} focused · {loading ? "—" : (data?.study.completedTasksToday || 0) + "/" + (data?.study.totalTasksToday || 0) + " tasks complete"}.</p><small>{loading ? "Loading saved study records…" : (data?.study.plannedMinutesToday || 0) + " planned minutes today. Open Study Planner to manage your timetable and timer."}</small><Link href="/study">Open Study Planner ↗</Link></article>
-          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">⌁</div><span className="mu-v2-feature-status">NEXT PHASE</span><h3>Fitness Tracker</h3><p>Running distance, steps, workouts and physical preparation progress.</p><small>GPS and step records are not yet enabled. No activity is fabricated.</small></article>
+          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">⌁</div><span className="mu-v2-feature-status">LIVE</span><h3>Fitness Tracker</h3><p>{loading ? "Loading saved activity…" : (data?.fitness.stepsToday || 0).toLocaleString("en-IN") + " steps today · " + ((data?.fitness.runningMetersThisWeek || 0) / 1000).toFixed(2) + " km this week."}</p><small>{loading ? "Loading fitness records…" : (data?.fitness.workoutsThisWeek || 0) + " workout entries · " + (data?.fitness.runningSessionsThisWeek || 0) + " saved runs this week."}</small><Link href="/fitness">Open Fitness Tracker ↗</Link></article>
           <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">▣</div><span className="mu-v2-feature-status">LIVE</span><h3>Mock Test Practice</h3><p>Continue your exam preparation with published practice papers and subject tests.</p><Link href="/subject-mock-test">Open mock tests ↗</Link></article>
         </section>
 

@@ -15,7 +15,7 @@ type DashboardData = {
 const sections = [
   { href: "/dashboard", label: "Home", icon: "⌂", description: "Your daily mission" },
   { href: "/job-alerts", label: "Jobs", icon: "▣", description: "Free government vacancy updates" },
-  { href: "/study-planner", label: "Study", icon: "▤", description: "Timetable and study sessions" },
+  { href: "/study", label: "Study", icon: "▤", description: "Timetable and study sessions" },
   { href: "/fitness", label: "Fitness", icon: "⌁", description: "Running, steps and workouts" },
   { href: "/subject-mock-test", label: "Mock Tests", icon: "✦", description: "Practice and test series" },
   { href: "/profile", label: "Profile", icon: "◎", description: "Your account and progress" },

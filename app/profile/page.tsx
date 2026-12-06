@@ -97,6 +97,7 @@ export default function Profile() {
         <div className="mu-profile-welcome-links">
           <Link href="/dashboard">Dashboard <span>→</span></Link>
           <Link href="/student-messages">My Messages <span>→</span></Link>
+          <Link href="/premium">Membership & Payments <span>→</span></Link>
         </div>
         <div className="mu-profile-welcome-foot"><span>LEARN</span><span>PRACTISE</span><span>SUCCEED</span></div>
       </section>
@@ -131,6 +132,7 @@ export default function Profile() {
             <Link href="/test-history">Test History <span>→</span></Link>
             <Link href="/leaderboard">Leaderboard <span>→</span></Link>
             <Link href="/tests">Practice Mock Tests <span>→</span></Link>
+            <Link href="/premium">Premium Membership <span>→</span></Link>
           </nav>
           {joined && <p className="mu-profile-joined">Member since {new Date(joined).toLocaleDateString("en-IN")}</p>}
         </aside>

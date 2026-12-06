@@ -6,7 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 
 type DashboardData = {
   student: { name: string; language: string };
-  tests: { completedToday: number; completedThisWeek: number; publishedAvailable: number; bestScore: number; weeklyAccuracy: number | null };
+  tests: { completedToday: number; freeSubmissionsRemainingToday: number; completedThisWeek: number; publishedAvailable: number; bestScore: number; weeklyAccuracy: number | null };
   study: { tracked: boolean; secondsToday: number; minutesToday: number; plannedMinutesToday: number; completedTasksToday: number; totalTasksToday: number };
   fitness: { tracked: boolean; stepsToday: number; runningMetersThisWeek: number; runningSessionsThisWeek: number; workoutsThisWeek: number };
   upcomingExam: { name: string; date: string } | null;
@@ -93,7 +93,7 @@ export default function Dashboard() {
         <div className="mu-v2-section-heading"><div><span>YOUR PERFORMANCE</span><h2>Preparation overview</h2></div><small>Based on your saved test attempts · India time</small></div>
         <section className="mu-v2-metrics">
           <Metric label="Tests completed today" value={loading ? "—" : data?.tests.completedToday ?? 0} detail="Successfully submitted today" />
-          <Metric label="Tests this week" value={loading ? "—" : data?.tests.completedThisWeek ?? 0} detail="Submitted since Monday" />
+          <Metric label="Free tests remaining today" value={loading ? "—" : data?.tests.freeSubmissionsRemainingToday ?? 2} detail="Maximum 2 successful submissions per India day" />
           <Metric label="Available mock tests" value={loading ? "—" : data?.tests.publishedAvailable ?? 0} detail="Published test papers" />
           <Metric label="Weekly accuracy" value={loading ? "—" : data?.tests.weeklyAccuracy === null || data?.tests.weeklyAccuracy === undefined ? "—" : data.tests.weeklyAccuracy + "%"} detail="Correct answers ÷ total questions" />
         </section>

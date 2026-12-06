@@ -67,3 +67,14 @@ H. Run build, route/API, RLS, quota, payment, mobile and Render deployment check
 - No local package install/build/test was run in this audit.
 - No live student login, Razorpay transaction, GPS session, or Render deployment was exercised.
 - No production SQL migration, secret change, payment, or deployment was performed.
+
+
+## Audit correction — existing study and fitness tables
+A follow-up live-schema query confirmed five existing tables that were not included in the first table-name summary:
+- `study_tasks` (14 columns)
+- `study_sessions` (11 columns)
+- `study_notes` (8 columns)
+- `fitness_logs` (11 columns)
+- `running_sessions` (9 columns)
+
+All five have RLS enabled and four owner-scoped policies each (SELECT, INSERT, UPDATE, DELETE). Current row counts are zero. No migration is required to recreate these entities. The dashboard API now reads these records using the authenticated student ID and India-time date boundaries. The Study Planner route is a Phase 3 UI placeholder; the working-branch Fitness route needs build/runtime validation before being marked complete.

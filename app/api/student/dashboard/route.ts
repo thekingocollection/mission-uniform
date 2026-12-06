@@ -73,9 +73,9 @@ export async function GET(req: NextRequest) {
         .or("last_date.is.null,last_date.gte." + today)
         .order("last_date", { ascending: true, nullsFirst: false }).limit(5),
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
-        .eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).lt("started_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false }).limit(1000),
+        .eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).lte("started_at", now.toISOString()).order("started_at", { ascending: false }).limit(1000),
       db.from("study_tasks").select("id,target_minutes,status").eq("user_id", auth.user.id).eq("task_date", today).limit(200),
-      db.from("running_sessions").select("distance_meters,duration_seconds,started_at").eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).limit(1000),
+      db.from("running_sessions").select("distance_meters,duration_seconds,started_at").eq("user_id", auth.user.id).gte("started_at", ninetyDaysStart).lte("started_at", now.toISOString()).limit(1000),
       db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", ninetyDaysDate).lte("log_date", today).limit(1000),
       db.from("test_attempts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("is_submitted", true),
       db.from("job_alerts").select("id", { count: "exact", head: true }).eq("is_published", true).eq("is_verified", true).or("last_date.is.null,last_date.gte." + today),
@@ -177,7 +177,7 @@ export async function GET(req: NextRequest) {
         completedTasksToday: completedStudyTasks,
         totalTasksToday: todayTasks.length,
       },
-      fitness: { tracked: true, stepsToday, runningMetersThisWeek, runningSessionsThisWeek: runningRows.length, workoutsThisWeek },
+      fitness: { tracked: true, stepsToday, runningMetersThisWeek, runningSessionsThisWeek: runningRowsThisWeek.length, workoutsThisWeek },
       upcomingExam: null,
       verifiedJobs: latestJobs,
       generatedAt: now.toISOString(),

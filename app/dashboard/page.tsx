@@ -7,7 +7,7 @@ import PremiumTrialBanner from "@/components/premium-trial-banner";
 
 type DashboardData = {
   student: { name: string; email: string; emailVerified: boolean; preferredLanguage: string; studentCode: string | null };
-  stats: { completedTests: number; testsToday: number; testsThisWeek: number; weeklyAccuracy: number | null; weeklyCorrect: number; weeklyWrong: number; weeklyQuestions: number };
+  stats: { completedTests: number; testsToday: number; testsThisWeek: number; weeklyAccuracy: number | null; weeklyCorrect: number; weeklyWrong: number; weeklyQuestions: number; studySecondsToday: number; studySecondsWeek: number; studyTasksToday: number; completedStudyTasksToday: number; studyTargetMinutesToday: number; stepsToday: number; workoutsThisWeek: number; runningMetersWeek: number; runningDurationWeek: number; runningSessionsThisWeek: number };
   latestJobs: Array<{ id: string; title: string; organization: string | null; department: string | null; location: string | null; state: string | null; last_date: string | null; official_url: string | null; notification_pdf_url: string | null; official_source_url: string | null; is_verified: boolean; last_verified_at: string | null }>;
   publishedJobCount: number;
 };
@@ -15,8 +15,8 @@ type DashboardData = {
 const sections = [
   { href: "/dashboard", label: "Home", icon: "⌂", description: "Your daily mission" },
   { href: "/job-alerts", label: "Jobs", icon: "▣", description: "Free government vacancy updates" },
-  { href: "/study-planner", label: "Study", icon: "▤", description: "Timetable and study sessions", upcoming: true },
-  { href: "/fitness", label: "Fitness", icon: "⌁", description: "Running, steps and workouts", upcoming: true },
+  { href: "/study-planner", label: "Study", icon: "▤", description: "Timetable and study sessions" },
+  { href: "/fitness", label: "Fitness", icon: "⌁", description: "Running, steps and workouts" },
   { href: "/subject-mock-test", label: "Mock Tests", icon: "✦", description: "Practice and test series" },
   { href: "/profile", label: "Profile", icon: "◎", description: "Your account and progress" },
 ];
@@ -118,8 +118,12 @@ export default function Dashboard() {
         <div className="mu-home-stat-grid">
           <article className="mu-home-stat-card"><span className="mu-home-stat-icon">✦</span><small>Tests completed</small><b>{loading ? "—" : stats?.completedTests ?? 0}</b><em>All-time submitted attempts</em></article>
           <article className="mu-home-stat-card"><span className="mu-home-stat-icon">◷</span><small>Tests today</small><b>{loading ? "—" : stats?.testsToday ?? 0}</b><em>India time · Asia/Kolkata</em></article>
-          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">▤</span><small>This week</small><b>{loading ? "—" : stats?.testsThisWeek ?? 0}</b><em>Submitted mock tests</em></article>
-          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">◎</span><small>Weekly accuracy</small><b>{loading ? "—" : stats?.weeklyAccuracy == null ? "—" : stats.weeklyAccuracy + "%"}</b><em>{stats?.weeklyQuestions ? stats.weeklyCorrect + " correct · " + stats.weeklyWrong + " wrong" : "No submitted answers this week"}</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">◴</span><small>Study time today</small><b>{loading ? "—" : (((stats?.studySecondsToday || 0) / 3600).toFixed(1) + "h")}</b><em>Saved study-session time</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">▤</span><small>Study this week</small><b>{loading ? "—" : (((stats?.studySecondsWeek || 0) / 3600).toFixed(1) + "h")}</b><em>{stats?.studyTasksToday ? stats.completedStudyTasksToday + " of " + stats.studyTasksToday + " tasks completed today" : "No study tasks saved today"}</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">⌁</span><small>Running this week</small><b>{loading ? "—" : (((stats?.runningMetersWeek || 0) / 1000).toFixed(2) + " km")}</b><em>{stats?.runningSessionsThisWeek || 0} saved running sessions</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">⇧</span><small>Steps today</small><b>{loading ? "—" : (stats?.stepsToday || 0).toLocaleString("en-IN")}</b><em>Saved device or manual total</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">✚</span><small>Workouts this week</small><b>{loading ? "—" : stats?.workoutsThisWeek ?? 0}</b><em>Saved exercise entries</em></article>
+          <article className="mu-home-stat-card"><span className="mu-home-stat-icon">◎</span><small>Weekly test accuracy</small><b>{loading ? "—" : stats?.weeklyAccuracy == null ? "—" : stats.weeklyAccuracy + "%"}</b><em>{stats?.weeklyQuestions ? stats.weeklyCorrect + " correct · " + stats.weeklyWrong + " wrong" : "No submitted answers this week"}</em></article>
         </div>
       </section>
 
@@ -152,8 +156,8 @@ export default function Dashboard() {
 
         <div className="mu-home-panel mu-home-progress-panel">
           <div className="mu-home-panel-heading"><div><span className="mu-home-section-kicker">YOUR NEXT STEPS</span><h2>Build your daily routine</h2></div></div>
-          <div className="mu-home-roadmap-item"><span>01</span><div><b>Study Planner</b><p>Timetable, subject-wise sessions and study targets will be connected in Phase 3.</p></div><em>UP NEXT</em></div>
-          <div className="mu-home-roadmap-item"><span>02</span><div><b>Fitness Tracker</b><p>Running, steps and workouts will be connected in Phase 4.</p></div><em>PLANNED</em></div>
+          <div className="mu-home-roadmap-item"><span>01</span><div><b>Study Planner</b><p>Study tables and private RLS policies are already present. The complete timetable and timer UI is the next build step.</p></div><em>PHASE 3</em></div>
+          <div className="mu-home-roadmap-item"><span>02</span><div><b>Fitness Tracker</b><p>Running and fitness records are stored in dedicated private tables. We are validating the full tracking interface.</p></div><em>IN BUILD</em></div>
           <div className="mu-home-roadmap-item"><span>03</span><div><b>Mock Test Practice</b><p>Your existing test library and submitted attempts remain available.</p></div><Link href="/subject-mock-test">OPEN ↗</Link></div>
           <div className="mu-home-exam-note"><b>Exam countdown</b><span>No examination date is configured yet, so a countdown is not shown.</span></div>
         </div>

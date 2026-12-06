@@ -7452,3 +7452,48 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .mu-study-subject-report{margin-top:16px}
 .mu-study-subject-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 3px;border-top:1px solid #edf0f4}
 .mu-study-subject-row span{color:#536174;font-size:11px}.mu-study-subject-row b{color:#0b1f3a;font-size:12px;font-variant-numeric:tabular-nums}
+
+
+/* MISSION UNIFORM — Phase 4 Fitness and Running Tracker */
+.mu-fitness-page{--mu-navy:#0b1f3a;--mu-deep:#071426;--mu-gold:#c9a227;max-width:1250px;margin:0 auto;color:var(--mu-deep)}
+.mu-fitness-hero{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:28px;border:1px solid #c9a22755;border-radius:19px;background:linear-gradient(120deg,#071426,#0b2d50);color:#fff}
+.mu-fitness-hero>div:first-child>span{color:#f0d47d;font-size:10px;font-weight:900;letter-spacing:.14em}
+.mu-fitness-hero h1{margin:9px 0;font-size:clamp(26px,4vw,37px);font-weight:900}
+.mu-fitness-hero p{max-width:650px;margin:0;color:#d3deeb;font-size:13px;line-height:1.7}
+.mu-fitness-live{display:flex;min-width:205px;flex-direction:column;align-items:flex-end;gap:7px}
+.mu-fitness-live small{color:#f0d47d;font-size:9px;font-weight:900;letter-spacing:.13em}
+.mu-fitness-live b{font-size:31px;font-variant-numeric:tabular-nums}
+.mu-fitness-live span{color:#d5dfeb;font-size:10px;text-align:right}
+.mu-fitness-live button,.mu-fitness-panel form button{min-height:39px;padding:0 14px;border:1px solid #c9a227;border-radius:8px;background:#c9a227;color:#071426;font-size:11px;font-weight:900;cursor:pointer}
+.mu-fitness-live button:disabled,.mu-fitness-panel form button:disabled{opacity:.6;cursor:wait}
+.mu-fitness-alert{margin:13px 0;padding:11px 14px;border:1px solid #a7f3d0;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:12px}
+.mu-fitness-alert.error{border-color:#fecaca;background:#fff1f2;color:#991b1b}
+.mu-fitness-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0}
+.mu-fitness-stats article{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #e5eaf1;border-radius:13px;background:#fff}
+.mu-fitness-stats small{color:#9b7619;font-size:9px;font-weight:900;letter-spacing:.1em}.mu-fitness-stats b{color:#0b1f3a;font-size:24px;font-weight:900}.mu-fitness-stats span{color:#8290a0;font-size:10px}
+.mu-fitness-entry-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.mu-fitness-panel{min-width:0;padding:18px;border:1px solid #e5eaf1;border-radius:15px;background:#fff;box-shadow:0 5px 18px #07142607}
+.mu-fitness-panel>span,.mu-fitness-panel-head>div>span{color:#a17b19;font-size:9px;font-weight:900;letter-spacing:.13em}
+.mu-fitness-panel h2,.mu-fitness-panel-head h2{margin:6px 0 8px;color:#0b1f3a;font-size:18px;font-weight:900}
+.mu-fitness-panel>p{margin:0 0 14px;color:#8490a0;font-size:10px;line-height:1.6}
+.mu-fitness-panel form{display:grid;gap:10px}
+.mu-fitness-panel form label{display:grid;gap:5px;color:#536174;font-size:10px;font-weight:800}
+.mu-fitness-panel form input,.mu-fitness-panel form select{width:100%;min-width:0;min-height:39px;padding:8px 10px;border:1px solid #dfe5ed;border-radius:8px;background:#fff;color:#0b1f3a;font:inherit;font-size:11px}
+.mu-fitness-panel form button{justify-self:start;margin-top:3px}
+.mu-fitness-note{display:block;margin-top:11px;color:#9aa4b2;font-size:9px;line-height:1.6}
+.mu-fitness-route{display:grid;grid-template-columns:1fr 1.3fr;align-items:center;gap:15px;margin:13px 0;padding:15px;border:1px solid #e5eaf1;border-radius:13px;background:#fff}
+.mu-fitness-route>div{display:grid;gap:6px}.mu-fitness-route b{color:#0b1f3a;font-size:11px}.mu-fitness-route span,.mu-fitness-route p{color:#8290a0;font-size:10px}.mu-fitness-route svg{width:100%;height:150px;border-radius:10px;background:linear-gradient(135deg,#f7f9fc,#edf2f7)}
+.mu-fitness-week{margin-top:14px}.mu-fitness-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.mu-fitness-panel-head small{color:#9aa4b2;font-size:9px}
+.mu-fitness-bars{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;min-height:145px;padding-top:10px}
+.mu-fitness-bars>div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;min-width:0}
+.mu-fitness-bars>div>span{color:#8b96a5;font-size:8px}.mu-fitness-bars i{display:flex;align-items:flex-end;justify-content:center;width:100%;height:85px;border-radius:7px;background:#f1f4f8;overflow:hidden}
+.mu-fitness-bars i b{display:block;width:60%;min-height:3px;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#d8b94f,#a17b19)}
+.mu-fitness-bars>div>small{color:#536174;font-size:9px;font-weight:800}
+.mu-fitness-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:14px}
+.mu-fitness-record,.mu-fitness-history{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid #edf0f4}
+.mu-fitness-record b,.mu-fitness-history b{color:#0b1f3a;font-size:11px}.mu-fitness-record strong,.mu-fitness-history>span{color:#987319;font-size:11px;font-weight:900}
+.mu-fitness-history>div{display:grid;gap:4px}.mu-fitness-history small{color:#9aa4b2;font-size:9px}
+.mu-fitness-empty{color:#8b96a5;font-size:10px;line-height:1.6}
+.mu-fitness-privacy{margin:13px 0;color:#9aa4b2;font-size:9px;line-height:1.7}
+@media(max-width:950px){.mu-fitness-entry-grid{grid-template-columns:1fr 1fr}.mu-fitness-entry-grid>.mu-fitness-panel:last-child{grid-column:1/-1}.mu-fitness-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.mu-fitness-hero{align-items:flex-start;flex-direction:column;padding:21px}.mu-fitness-live{align-items:flex-start;width:100%;padding-top:13px;border-top:1px solid #ffffff20}.mu-fitness-live span{text-align:left}.mu-fitness-entry-grid,.mu-fitness-bottom-grid{grid-template-columns:1fr}.mu-fitness-entry-grid>.mu-fitness-panel:last-child{grid-column:auto}.mu-fitness-route{grid-template-columns:1fr}.mu-fitness-panel{padding:14px}.mu-fitness-bars{gap:5px}.mu-fitness-bars>div>span{font-size:7px}}

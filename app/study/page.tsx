@@ -43,7 +43,6 @@ export default function StudyPlannerPage() {
   const [saving,setSaving] = useState(false);
   const [message,setMessage] = useState("");
   const [error,setError] = useState("");
-  const [tick,setTick] = useState(0);
 
   const client = () => {
     const sb = supabaseBrowser();
@@ -55,7 +54,7 @@ export default function StudyPlannerPage() {
     const sb = client();
     const {data:{user}} = await sb.auth.getUser();
     if (!user) throw new Error("Please sign in again.");
-    const start = dateOffset(-30), end = dateOffset(60), monthStart = indiaDate(new Date(new Date().getFullYear(),new Date().getMonth(),1));
+    const start = dateOffset(-30), end = dateOffset(60);
     const [sub,tasksResult,sessionResult,noteResult,openResult] = await Promise.all([
       sb.from("subjects").select("id,name_en,name_hi,name_or").eq("is_active",true).order("name_en"),
       sb.from("study_tasks").select("*").gte("task_date",start).lte("task_date",end).order("task_date").order("start_time"),
@@ -73,8 +72,7 @@ export default function StudyPlannerPage() {
     (async()=>{try{await load();}catch(e){if(alive)setError(e instanceof Error?e.message:"Unable to load study planner.");}finally{if(alive)setLoading(false);}})();
     return ()=>{alive=false;};
   },[]);
-  useEffect(()=>{if(!activeSession||activeSession.status!=="active")return;const id=setInterval(()=>{setSeconds(elapsed(activeSession));setTick(v=>v+1);},1000);return()=>clearInterval(id);},[activeSession]);
-  void tick;
+  useEffect(()=>{if(!activeSession||activeSession.status!=="active")return;const id=setInterval(()=>{setSeconds(elapsed(activeSession));},1000);return()=>clearInterval(id);},[activeSession]);
 
   const subjectName = (id:string|null) => subjects.find(s=>s.id===id)?.name_en || "General study";
   const today = indiaDate();

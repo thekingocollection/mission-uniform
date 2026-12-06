@@ -56,10 +56,10 @@ export async function GET(req: NextRequest) {
         .or("last_date.is.null,last_date.gte." + today)
         .order("last_date", { ascending: true, nullsFirst: false }).limit(4),
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
-        .gte("started_at", dayStart).order("started_at", { ascending: false }).limit(200),
-      db.from("study_tasks").select("id,target_minutes,status").eq("task_date", today).limit(200),
+        .eq("user_id", auth.user.id).gte("started_at", dayStart).order("started_at", { ascending: false }).limit(200),
+      db.from("study_tasks").select("id,target_minutes,status").eq("user_id", auth.user.id).eq("task_date", today).limit(200),
       db.from("running_sessions").select("distance_meters,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),
-      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", weekStart).limit(200),
+      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", weekStart).lte("log_date", today).limit(200),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (attemptsResult.error) throw attemptsResult.error;

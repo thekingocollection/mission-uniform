@@ -12,6 +12,19 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const {data:userData,error:authError}=await service.auth.getUser(token);
     if(authError||!userData.user)return NextResponse.json({error:"Your login session has expired. Please login again."},{status:401});
     if (!(await isRegisteredStudentDevice(req, userData.user.id))) return NextResponse.json({error:"This account is not active on this registered device."},{status:403});
+    const indiaToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const indiaDayStart = new Date(indiaToday + "T00:00:00+05:30").toISOString();
+    const indiaDayEnd = new Date(new Date(indiaDayStart).getTime() + 24 * 60 * 60 * 1000).toISOString();
+    const { count: submittedToday, error: usageError } = await service.from("test_attempts")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userData.user.id)
+      .eq("is_submitted", true)
+      .gte("submitted_at", indiaDayStart)
+      .lt("submitted_at", indiaDayEnd);
+    if (usageError) throw usageError;
+    if ((submittedToday || 0) >= 2) {
+      return NextResponse.json({ error: "You have used both free mock-test submissions for today. Come back after midnight (India time) or unlock Premium for more tests.", daily_limit_reached: true, daily_limit: 2, timezone: "Asia/Kolkata" }, { status: 429 });
+    }
     const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
     const anon=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY||process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
     if(!url||!anon)return NextResponse.json({error:"Supabase public key is not configured."},{status:500});

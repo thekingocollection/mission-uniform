@@ -37,9 +37,9 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
         return NextResponse.json({error:"One or more selected answers are invalid."},{status:400});
     }
     const {data:test,error:testError}=await db.from("test_papers")
-      .select("title,marks_per_question").eq("id",id).single();
+      .select("title,marks_per_question,negative_marking").eq("id",id).single();
     // Apply one consistent negative-marking rule to every mock test.
-    const negativeMarking = 0.25;
+    const negativeMarking = Number(test?.negative_marking ?? 0);
     if(testError)throw new Error(testError.message);
     const {data:paper}=await db.from("test_papers").select("subject_id").eq("id",id).maybeSingle();
     const {data:subject}=paper?.subject_id ? await db.from("subjects").select("name_en,name_hi").eq("id",paper.subject_id).maybeSingle() : {data:null};
@@ -72,16 +72,25 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const accuracy=Number((correct/total*100).toFixed(2));
     let saved:any=attempt;
     if(!attempt.is_submitted){
-      const {data:updated,error:saveError}=await db.from("test_attempts").update({
-        answers:finalAnswers,score,correct_count:correct,wrong_count:wrong,skipped_count:skipped,
-        total_questions:total,submitted_at:new Date().toISOString(),is_submitted:true
-      }).eq("id",attemptId).eq("user_id",user.id).eq("is_submitted",false).select("*").maybeSingle();
-      if(saveError)throw new Error(saveError.message);
-      if(!updated){
-        const {data:latest,error:latestError}=await db.from("test_attempts").select("*").eq("id",attemptId).eq("user_id",user.id).maybeSingle();
-        if(latestError||!latest?.is_submitted) return NextResponse.json({error:"Attempt could not be finalized. Please retry."},{status:409});
-        saved=latest;
-      } else saved=updated;
+      const {data:finalized,error:finalizeError}=await db.rpc("finalize_mock_test_attempt",{
+        p_attempt_id:attemptId,
+        p_user_id:user.id,
+        p_test_id:id,
+        p_answers:finalAnswers,
+        p_score:score,
+        p_correct_count:correct,
+        p_wrong_count:wrong,
+        p_skipped_count:skipped,
+        p_total_questions:total,
+        p_bypass_daily_limit:false
+      });
+      if(finalizeError){
+        if(finalizeError.message?.includes("DAILY_LIMIT_REACHED")){
+          return NextResponse.json({error:"You have used both free mock-test submissions for today. Come back after midnight (India time) or unlock Premium for more tests.",daily_limit_reached:true,daily_limit:2,timezone:"Asia/Kolkata"},{status:429});
+        }
+        throw new Error(finalizeError.message);
+      }
+      saved=finalized?.attempt||attempt;
     }
     const elapsedSeconds = Math.max(0, Math.floor((new Date(saved.submitted_at || new Date().toISOString()).getTime() - new Date(attempt.started_at).getTime()) / 1000));
     return NextResponse.json({

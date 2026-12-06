@@ -98,7 +98,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="footer">
-      <div><b>MISSION UNIFORM OP</b><p>Odisha Police & Government Exam Preparation</p></div>
+      <div><b>MISSION UNIFORM</b><p>Odisha Police & Government Exam Preparation</p></div>
       <div className="footer-links">
         <Link href="/about">About</Link><Link href="/contact">Contact</Link>
         <Link href="/privacy-policy">Privacy</Link><Link href="/terms">Terms</Link>
@@ -155,7 +155,7 @@ function StudentAccessGate({ children }: { children: React.ReactNode }) {
   if (isPublicPath(path) || path.startsWith("/admin")) return <>{children}</>;
   if (checking || !allowed) return <main className="mu-access-welcome">
     <section className="mu-access-card">
-      <span className="mu-access-kicker">MISSION UNIFORM OP · CADET ENTRY GATE</span>
+      <span className="mu-access-kicker">MISSION UNIFORM · CADET ENTRY GATE</span>
       <p className="mu-access-overline">YOUR DREAM. YOUR UNIFORM. YOUR MISSION.</p>
       <h1>{checking ? "Preparing Your Student Portal" : "Your Mission Starts Here"}</h1>
       <p className="mu-access-lead">{checking ? "We are securely checking your student session. Please wait a moment." : "Login to continue your preparation, attempt mock tests and track your progress."}</p>

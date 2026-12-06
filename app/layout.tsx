@@ -5,9 +5,9 @@ import { MissionLoader } from '@/components/mission-loader';
 import { StudentPresenceTracker } from '@/components/student-presence-tracker';
 
 export const metadata: Metadata = {
-  title: 'MISSION UNIFORM OP | Free Exam Preparation',
+  title: 'MISSION UNIFORM | आपकी वर्दी, आपका सपना।',
   description:
-    'Free Odisha Police and government exam preparation in Hindi, Odia and English.',
+    'Government job preparation, study management, mock tests and fitness tracking in Hindi, English and Odia.',
 };
 
 export default function RootLayout({

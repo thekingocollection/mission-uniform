@@ -97,6 +97,7 @@ export async function GET(req: NextRequest) {
       },
       tests: {
         completedToday: todaysAttempts.length,
+        freeSubmissionsRemainingToday: Math.max(0, 2 - todaysAttempts.length),
         completedThisWeek: attempts.length,
         publishedAvailable: testCountResult.count || 0,
         bestScore,

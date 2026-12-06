@@ -78,3 +78,14 @@ A follow-up live-schema query confirmed five existing tables that were not inclu
 - `running_sessions` (9 columns)
 
 All five have RLS enabled and four owner-scoped policies each (SELECT, INSERT, UPDATE, DELETE). Current row counts are zero. No migration is required to recreate these entities. The dashboard API now reads these records using the authenticated student ID and India-time date boundaries. The Study Planner route is a Phase 3 UI placeholder; the working-branch Fitness route needs build/runtime validation before being marked complete.
+
+
+## Working-branch reconciliation
+The active working branch contains substantial pre-existing implementation beyond the default-branch snapshot:
+- Study Planner UI at `/study` and its two additive migrations are present.
+- Fitness & Running UI at `/fitness` and its additive migration are present.
+- Government Job Portal and daily mock quota migrations/docs are present.
+- Premium membership/trial/payment endpoints, Razorpay webhook handler and admin subscription view are present.
+- These branch changes are not all present on `main`; the branch comparison reports the feature branch ahead by 114 commits and behind by 4 commits at the time of the comparison. Do not merge or deploy this branch without reconciling those diverged changes with current `main`.
+- The branch's existing `GET /api/student/dashboard` originally queried study and fitness tables with the service-role client without filtering those four queries by `auth.user.id`. This was a cross-student data-isolation defect. The queries have now been amended to filter `user_id = auth.user.id` for study sessions, study tasks, running sessions and fitness logs. A separate duplicate dashboard endpoint created during Phase 2 was removed; the dashboard now uses the existing endpoint.
+- The GitHub commit status reported a Vercel failure URL containing `build-rate-limit`; this is a deployment/build quota limitation, not a confirmed source build result. No successful Next.js build or Render deployment has been verified.

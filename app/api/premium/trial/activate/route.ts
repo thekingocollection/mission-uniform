@@ -12,6 +12,8 @@ export async function POST(req: NextRequest) {
     const { data, error } = await db.auth.getUser(token);
     if (error || !data.user) return NextResponse.json({ error: "Session expired." }, { status: 401 });
     if (!(await isRegisteredStudentDevice(req, data.user.id))) return NextResponse.json({ error: "This account is not active on this registered device." }, { status: 403 });
+    const currentAccess = await getPremiumAccess(db, data.user.id);
+    if (currentAccess.source === "subscription") return NextResponse.json({ error: "Your paid Premium membership is already active. The trial can be used only once and should be activated when you are on the Free plan." }, { status: 409 });
     const { data: trial, error: trialError } = await db.rpc("activate_student_premium_trial", { p_user_id: data.user.id });
     if (trialError) throw trialError;
     const access = await getPremiumAccess(db, data.user.id);

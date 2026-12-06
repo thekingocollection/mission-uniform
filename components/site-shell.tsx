@@ -8,17 +8,19 @@ import { SponsorBanner } from "@/components/sponsor-banner";
 
 const links = [
   ["Home", "/", "⌂"],
-  ["Mock Test", "/subject-mock-test", "✦"],
+  ["Jobs", "/job-alerts", "▣"],
+  ["Study", "/study-planner", "▤"],
+  ["Fitness", "/fitness", "⌁"],
+  ["Mock Tests", "/subject-mock-test", "✦"],
+  ["Profile", "/profile", "◎"],
   ["Special Mock Test", "/tests", "✎"],
   ["Syllabus", "/syllabus", "▤"],
-  ["Job Alerts", "/job-alerts", "◷"],
   ["Previous Year Questions", "/previous-papers", "▧"],
   ["Dashboard", "/dashboard", "▦"],
   ["Leaderboard", "/leaderboard", "♛"],
   ["Test History", "/test-history", "◷"],
   ["Notifications", "/notifications", "♧"],
   ["Feedback & Survey", "/feedback", "★"],
-  ["My Profile", "/profile", "◎"],
   ["Support Centre", "/support", "✉"],
 ];
 
@@ -175,8 +177,33 @@ function StudentAccessGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+
+function StudentBottomNav() {
+  const path = usePathname();
+  const [signedIn, setSignedIn] = useState(false);
+  useEffect(() => {
+    const sb = supabaseBrowser();
+    if (!sb) return;
+    sb.auth.getSession().then(({ data }) => setSignedIn(!!data.session?.user));
+    const { data: listener } = sb.auth.onAuthStateChange((_event, session) => setSignedIn(!!session?.user));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+  if (!signedIn || path.startsWith("/admin")) return null;
+  const items = [
+    ["Home", "/dashboard", "⌂"],
+    ["Jobs", "/job-alerts", "▣"],
+    ["Study", "/study-planner", "▤"],
+    ["Fitness", "/fitness", "⌁"],
+    ["Tests", "/subject-mock-test", "✦"],
+    ["Profile", "/profile", "◎"],
+  ];
+  return <nav className="mu-bottom-nav" aria-label="Student navigation">
+    {items.map(([label, href, icon]) => <Link key={href} href={href} className={path === href || (href !== "/dashboard" && path.startsWith(href + "/")) ? "active" : ""} aria-current={path === href ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}</Link>)}
+  </nav>;
+}
+
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   if (path.startsWith("/admin")) return <>{children}</>;
-  return <><SiteHeader /><main className="main-wrap"><SponsorBanner placement={path.startsWith("/syllabus") ? "syllabus_top" : "global_top"} /><StudentAccessGate>{children}</StudentAccessGate><SponsorBanner placement="below_content" /></main><SiteFooter /></>;
+  return <><SiteHeader /><main className="main-wrap"><SponsorBanner placement={path.startsWith("/syllabus") ? "syllabus_top" : "global_top"} /><StudentAccessGate>{children}</StudentAccessGate><SponsorBanner placement="below_content" /></main><SiteFooter /><StudentBottomNav /></>;
 }

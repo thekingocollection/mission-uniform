@@ -46,6 +46,7 @@ export default function AdminJobAlerts(){
   e.preventDefault();if(!sb||busy)return;
   if(!httpsOrEmpty(form.official_url)||!httpsOrEmpty(form.official_source_url)||!httpsOrEmpty(form.notification_pdf_url)){setMessage("Official links and notification PDF must use HTTPS.");return;}
   if(form.is_verified&&!form.official_source_url.trim()&&!form.official_url.trim()){setMessage("Add an official source URL before marking this vacancy verified.");return;}
+  if(form.is_published&&!form.is_verified){setMessage("Verify the official source before publishing this vacancy.");return;}
   setBusy(true);setMessage("");
   const payload={
    title:form.title.trim(),organization:form.organization.trim()||null,department:form.department.trim()||null,description:form.description.trim()||null,
@@ -60,7 +61,8 @@ export default function AdminJobAlerts(){
   if(result.error)setMessage(result.error.message);
   else{
    const action=editing?(form.is_verified?"verified":"updated"):"created";
-   const history=await sb.from("job_verification_history").insert({job_id:result.data.id,action,source_url:form.official_source_url.trim()||form.official_url.trim()||null,notes:form.verification_notes.trim()||null,snapshot:payload});
+   const {data:{user:adminUser}}=await sb.auth.getUser();
+   const history=await sb.from("job_verification_history").insert({job_id:result.data.id,performed_by:adminUser?.id||null,action,source_url:form.official_source_url.trim()||form.official_url.trim()||null,notes:form.verification_notes.trim()||null,snapshot:payload});
    if(history.error)setMessage("Vacancy saved, but verification history could not be written: "+history.error.message);
    else setMessage(editing?"Vacancy updated.":"Vacancy created.");
    reset();await load();

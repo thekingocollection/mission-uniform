@@ -7393,3 +7393,56 @@ button, a, input, select, textarea { touch-action: manipulation; }
 @media(max-width:1050px){.mu-v2-dashboard{grid-template-columns:205px minmax(0,1fr);gap:18px}.mu-v2-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.mu-v2-feature-grid{grid-template-columns:1fr 1fr}.mu-v2-feature-card:last-child{grid-column:1/-1}}
 @media(max-width:760px){.mu-v2-dashboard{display:block;padding-bottom:70px}.mu-v2-sidebar{display:none}.mu-v2-main{padding:0}.mu-v2-topbar{align-items:flex-start}.mu-v2-live{display:none}.mu-v2-welcome{padding:23px 19px}.mu-v2-crest{flex-basis:90px;width:90px;height:90px}.mu-v2-crest b{font-size:29px}.mu-v2-crest small{font-size:5px}.mu-v2-metrics{gap:9px}.mu-v2-metric{padding:14px}.mu-v2-metric strong{font-size:25px}.mu-v2-feature-grid{grid-template-columns:1fr}.mu-v2-feature-card:last-child{grid-column:auto}.mu-v2-mobile-nav{position:fixed;z-index:1200;right:0;bottom:0;left:0;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom));border-top:1px solid #e5eaf1;background:#fff;box-shadow:0 -8px 24px #07142610}.mu-v2-mobile-nav a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 1px;color:#6e7a8b;text-decoration:none;font-size:9px;font-weight:800}.mu-v2-mobile-nav a i{font-size:18px;font-style:normal}.mu-v2-mobile-nav a.active{color:#a17b1c}.mu-v2-section-heading>small{display:none}}
 @media(max-width:430px){.mu-v2-crest{display:none}.mu-v2-welcome{padding:22px 17px}.mu-v2-jobs article{align-items:flex-start;flex-direction:column;gap:9px}.mu-v2-top-actions button{padding:0 9px}.mu-v2-topbar h1{font-size:23px}}
+
+
+/* MISSION UNIFORM — Phase 3 Study Planner */
+.mu-study-page{--mu-navy:#0b1f3a;--mu-deep:#071426;--mu-gold:#c9a227;max-width:1250px;margin:0 auto;color:var(--mu-deep)}
+.mu-study-hero{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:28px;border:1px solid #c9a22755;border-radius:19px;background:linear-gradient(120deg,#071426,#0b2d50);color:#fff}
+.mu-study-hero>div:first-child>span{color:#f0d47d;font-size:10px;font-weight:900;letter-spacing:.14em}
+.mu-study-hero h1{margin:9px 0;font-size:clamp(27px,4vw,38px);font-weight:900}
+.mu-study-hero p{margin:0;color:#d3deeb;font-size:13px;line-height:1.7}
+.mu-study-timer{display:flex;min-width:225px;flex-direction:column;align-items:flex-end;gap:8px}
+.mu-study-timer>small{color:#e9cf7b;font-size:9px;font-weight:900;letter-spacing:.14em}
+.mu-study-timer>strong{font-size:34px;font-variant-numeric:tabular-nums}
+.mu-study-timer>span{max-width:230px;color:#d5dfeb;font-size:10px;text-align:right}
+.mu-study-timer>button,.mu-study-timer div button{min-height:38px;padding:0 13px;border:1px solid #c9a227;border-radius:9px;background:#c9a227;color:#071426;font-size:11px;font-weight:900;cursor:pointer}
+.mu-study-timer div{display:flex;gap:7px}.mu-study-timer div button+button{background:transparent;color:#fff}
+.mu-study-alert{margin:13px 0;padding:11px 14px;border:1px solid #a7f3d0;border-radius:10px;background:#ecfdf5;color:#065f46;font-size:12px}
+.mu-study-alert.error{border-color:#fecaca;background:#fff1f2;color:#991b1b}
+.mu-study-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:17px 0 22px}
+.mu-study-stats article{display:flex;flex-direction:column;gap:6px;padding:16px;border:1px solid #e5eaf1;border-radius:13px;background:#fff}
+.mu-study-stats small{color:#9b7619;font-size:9px;font-weight:900;letter-spacing:.1em}.mu-study-stats b{color:#0b1f3a;font-size:23px;font-weight:900}.mu-study-stats span{color:#8290a0;font-size:10px}
+.mu-study-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(310px,.85fr);gap:16px;align-items:start}
+.mu-study-panel{min-width:0;padding:19px;border:1px solid #e5eaf1;border-radius:15px;background:#fff;box-shadow:0 5px 18px #07142607}
+.mu-study-panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.mu-study-panel-head>div>span{color:#a17b19;font-size:9px;font-weight:900;letter-spacing:.13em}
+.mu-study-panel-head h2{margin:5px 0 0;color:#0b1f3a;font-size:19px;font-weight:900}
+.mu-study-tabs{display:flex;gap:4px;padding:3px;border-radius:9px;background:#f1f4f8}
+.mu-study-tabs button{padding:7px 9px;border:0;border-radius:7px;background:transparent;color:#6c7889;font-size:10px;font-weight:800;cursor:pointer}
+.mu-study-tabs button.active{background:#0b1f3a;color:#fff}
+.mu-study-task{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid #edf0f4}
+.mu-study-check{display:grid;flex:0 0 23px;place-items:center;width:23px;height:23px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#059669;font-weight:900;cursor:pointer}
+.mu-study-task.done .mu-study-check{border-color:#10b981;background:#ecfdf5}
+.mu-study-task-main{display:flex;min-width:0;flex:1;flex-direction:column;gap:4px}
+.mu-study-task-main b{overflow-wrap:anywhere;color:#0b1f3a;font-size:12px}.mu-study-task-main span,.mu-study-task-main small{color:#8290a0;font-size:10px}
+.mu-study-task.done .mu-study-task-main b{text-decoration:line-through;color:#8b96a5}
+.mu-study-task-actions{display:flex;gap:7px}.mu-study-task-actions button,.mu-study-note-list article>button{padding:5px 7px;border:1px solid #e2e8f0;border-radius:7px;background:#fff;color:#667487;font-size:9px;font-weight:800;cursor:pointer}
+.mu-study-form{display:grid;gap:11px}.mu-study-form label{display:grid;gap:5px;color:#536174;font-size:10px;font-weight:800}
+.mu-study-form input,.mu-study-form select,.mu-study-form textarea,.mu-study-note-form input,.mu-study-note-form select,.mu-study-note-form textarea{width:100%;min-width:0;min-height:39px;padding:9px 10px;border:1px solid #dfe5ed;border-radius:8px;background:#fff;color:#0b1f3a;font:inherit;font-size:11px}
+.mu-study-form textarea,.mu-study-note-form textarea{resize:vertical;line-height:1.6}
+.mu-study-form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mu-study-form-actions{display:flex;gap:8px}.mu-study-form-actions button,.mu-study-note-form button{min-height:40px;padding:0 15px;border:1px solid #c9a227;border-radius:8px;background:#c9a227;color:#071426;font-size:11px;font-weight:900;cursor:pointer}
+.mu-study-form-actions button:disabled,.mu-study-note-form button:disabled{opacity:.6;cursor:wait}
+.mu-study-form-actions button.secondary{border-color:#dfe5ed;background:#fff;color:#536174}
+.mu-study-empty{padding:18px 4px;color:#8b96a5;font-size:11px;line-height:1.7}
+.mu-study-notes{margin-top:16px}
+.mu-study-note-form{display:grid;grid-template-columns:1fr 180px;gap:9px}
+.mu-study-note-form textarea{grid-column:1/-1;min-height:75px}
+.mu-study-note-form button{justify-self:start}
+.mu-study-note-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.mu-study-note-list article{display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid #edf0f4;border-radius:10px;background:#fbfcfd}
+.mu-study-note-list article>div{min-width:0}.mu-study-note-list article b{display:block;color:#0b1f3a;font-size:11px}.mu-study-note-list article small{display:block;margin-top:4px;color:#9aa4b2;font-size:9px}
+.mu-study-note-list article p{margin:8px 0 0;color:#647286;font-size:10px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.mu-study-footnote{margin:13px 0;color:#9aa4b2;font-size:9px;line-height:1.6}
+@media(max-width:900px){.mu-study-layout{grid-template-columns:1fr}.mu-study-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.mu-study-hero{align-items:flex-start;flex-direction:column;padding:21px}.mu-study-timer{align-items:flex-start;min-width:0;width:100%;padding-top:14px;border-top:1px solid #ffffff20}.mu-study-timer>span{text-align:left}.mu-study-panel{padding:14px}.mu-study-panel-head{align-items:flex-start;flex-direction:column}.mu-study-tabs{width:100%}.mu-study-tabs button{flex:1}.mu-study-note-form{grid-template-columns:1fr}.mu-study-note-form textarea{grid-column:auto}.mu-study-note-list{grid-template-columns:1fr}.mu-study-task{align-items:flex-start;flex-wrap:wrap}.mu-study-task-main{flex-basis:calc(100% - 40px)}.mu-study-task-actions{margin-left:34px}}

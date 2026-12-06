@@ -30,7 +30,7 @@ function indiaWeekStart(now: Date) {
 
 export async function GET(req: NextRequest) {
   try {
-    const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
+    const token = req.headers.get("authorization")?.replace(/^Bearer\\s+/i, "");
     if (!token) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
     const db = getServiceSupabase();
     const { data: auth, error: authError } = await db.auth.getUser(token);
@@ -55,17 +55,31 @@ export async function GET(req: NextRequest) {
         .eq("is_published", true).eq("is_verified", true)
         .or("last_date.is.null,last_date.gte." + today)
         .order("last_date", { ascending: true, nullsFirst: false }).limit(4),
+      db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
+        .gte("started_at", dayStart).order("started_at", { ascending: false }).limit(200),
+      db.from("study_tasks").select("id,target_minutes,status").eq("task_date", today).limit(200),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (attemptsResult.error) throw attemptsResult.error;
     if (testCountResult.error) throw testCountResult.error;
-    if (jobsResult.error) throw jobsResult.error;\n    if (studySessionsResult.error) throw studySessionsResult.error;\n    if (studyTasksResult.error) throw studyTasksResult.error;
+    if (jobsResult.error) throw jobsResult.error;
+    if (studySessionsResult.error) throw studySessionsResult.error;
+    if (studyTasksResult.error) throw studyTasksResult.error;
 
     const attempts = attemptsResult.data || [];
     const todaysAttempts = attempts.filter(item => item.submitted_at && item.submitted_at >= dayStart);
     const weekCorrect = attempts.reduce((sum, item) => sum + Number(item.correct_count || 0), 0);
     const weekQuestions = attempts.reduce((sum, item) => sum + Number(item.total_questions || 0), 0);
-    const bestScore = attempts.reduce((best, item) => Math.max(best, Number(item.score || 0)), 0);\n    const studySecondsToday = (studySessionsResult.data || []).reduce((sum, session) => {\n      const running = session.status === "active" ? Math.max(0, Math.floor((now.getTime() - new Date(session.last_resumed_at).getTime()) / 1000)) : 0;\n      return sum + Number(session.accumulated_seconds || 0) + running;\n    }, 0);\n    const todayTasks = studyTasksResult.data || [];\n    const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);\n    const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
+    const bestScore = attempts.reduce((best, item) => Math.max(best, Number(item.score || 0)), 0);
+    const studySecondsToday = (studySessionsResult.data || []).reduce((sum, session) => {
+      const running = session.status === "active"
+        ? Math.max(0, Math.floor((now.getTime() - new Date(session.last_resumed_at).getTime()) / 1000))
+        : 0;
+      return sum + Number(session.accumulated_seconds || 0) + running;
+    }, 0);
+    const todayTasks = studyTasksResult.data || [];
+    const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);
+    const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
 
     return NextResponse.json({
       student: {
@@ -79,7 +93,14 @@ export async function GET(req: NextRequest) {
         bestScore,
         weeklyAccuracy: weekQuestions ? Math.round((weekCorrect / weekQuestions) * 100) : null,
       },
-      study: { tracked: true, secondsToday: studySecondsToday, minutesToday: Math.floor(studySecondsToday / 60), plannedMinutesToday: plannedStudyMinutes, completedTasksToday: completedStudyTasks, totalTasksToday: todayTasks.length },
+      study: {
+        tracked: true,
+        secondsToday: studySecondsToday,
+        minutesToday: Math.floor(studySecondsToday / 60),
+        plannedMinutesToday: plannedStudyMinutes,
+        completedTasksToday: completedStudyTasks,
+        totalTasksToday: todayTasks.length,
+      },
       fitness: { tracked: false, message: "Fitness tracking will be enabled in a later development phase." },
       upcomingExam: null,
       verifiedJobs: jobsResult.data || [],

@@ -6,9 +6,9 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 type Job={
  id:string;title:string;organization:string|null;department:string|null;description:string|null;official_url:string|null;official_source_url:string|null;notification_pdf_url:string|null;
  last_date:string|null;application_start_date:string|null;qualification:string|null;state:string;category:string;posts_count:number|null;age_min:number|null;age_max:number|null;age_relaxation:string|null;
- salary_min:number|null;salary_max:number|null;fee_general:number|null;fee_sc_st:number|null;fee_obc:number|null;vacancy_status:string;is_verified:boolean;is_published:boolean;published:boolean;verification_notes:string|null;last_verified_at:string|null;created_at:string;
+ salary_min:number|null;salary_max:number|null;fee_general:number|null;fee_sc_st:number|null;fee_obc:number|null;vacancy_status:string;is_verified:boolean;is_published:boolean;published:boolean;verification_notes:string|null;category_eligibility:Record<string,any>;last_verified_at:string|null;created_at:string;
 };
-const blank={title:"",organization:"",department:"",description:"",official_url:"",official_source_url:"",notification_pdf_url:"",last_date:"",application_start_date:"",qualification:"",state:"Odisha",category:"Odisha Government Jobs",posts_count:"",age_min:"",age_max:"",age_relaxation:"",salary_min:"",salary_max:"",fee_general:"",fee_sc_st:"",fee_obc:"",vacancy_status:"unknown",is_verified:false,is_published:false,verification_notes:""};
+const blank={title:"",organization:"",department:"",description:"",official_url:"",official_source_url:"",notification_pdf_url:"",last_date:"",application_start_date:"",qualification:"",state:"Odisha",category:"Odisha Government Jobs",posts_count:"",age_min:"",age_max:"",age_relaxation:"",salary_min:"",salary_max:"",fee_general:"",fee_sc_st:"",fee_obc:"",vacancy_status:"unknown",is_verified:false,is_published:false,verification_notes:"",category_eligibility:"{}"};
 const numberOrNull=(v:string)=>v.trim()===""?null:Number(v);
 const httpsOrEmpty=(v:string)=>!v.trim()||/^https:\/\//i.test(v.trim());
 
@@ -39,13 +39,14 @@ export default function AdminJobAlerts(){
  function reset(){setEditing(null);setForm(blank);setMessage("");}
  function edit(job:Job){
   setEditing(job.id);
-  setForm({title:job.title||"",organization:job.organization||"",department:job.department||"",description:job.description||"",official_url:job.official_url||"",official_source_url:job.official_source_url||"",notification_pdf_url:job.notification_pdf_url||"",last_date:job.last_date||"",application_start_date:job.application_start_date||"",qualification:job.qualification||"",state:job.state||"Odisha",category:job.category||"Odisha Government Jobs",posts_count:job.posts_count===null?"":String(job.posts_count),age_min:job.age_min===null?"":String(job.age_min),age_max:job.age_max===null?"":String(job.age_max),age_relaxation:job.age_relaxation||"",salary_min:job.salary_min===null?"":String(job.salary_min),salary_max:job.salary_max===null?"":String(job.salary_max),fee_general:job.fee_general===null?"":String(job.fee_general),fee_sc_st:job.fee_sc_st===null?"":String(job.fee_sc_st),fee_obc:job.fee_obc===null?"":String(job.fee_obc),vacancy_status:job.vacancy_status||"unknown",is_verified:!!job.is_verified,is_published:!!job.is_published,verification_notes:job.verification_notes||""});
+  setForm({title:job.title||"",organization:job.organization||"",department:job.department||"",description:job.description||"",official_url:job.official_url||"",official_source_url:job.official_source_url||"",notification_pdf_url:job.notification_pdf_url||"",last_date:job.last_date||"",application_start_date:job.application_start_date||"",qualification:job.qualification||"",state:job.state||"Odisha",category:job.category||"Odisha Government Jobs",posts_count:job.posts_count===null?"":String(job.posts_count),age_min:job.age_min===null?"":String(job.age_min),age_max:job.age_max===null?"":String(job.age_max),age_relaxation:job.age_relaxation||"",salary_min:job.salary_min===null?"":String(job.salary_min),salary_max:job.salary_max===null?"":String(job.salary_max),fee_general:job.fee_general===null?"":String(job.fee_general),fee_sc_st:job.fee_sc_st===null?"":String(job.fee_sc_st),fee_obc:job.fee_obc===null?"":String(job.fee_obc),vacancy_status:job.vacancy_status||"unknown",is_verified:!!job.is_verified,is_published:!!job.is_published,verification_notes:job.verification_notes||"",category_eligibility:JSON.stringify(job.category_eligibility||{},null,2)});
   setMessage("");window.scrollTo({top:0,behavior:"smooth"});
  }
  async function save(e:React.FormEvent){
   e.preventDefault();if(!sb||busy)return;
   if(!httpsOrEmpty(form.official_url)||!httpsOrEmpty(form.official_source_url)||!httpsOrEmpty(form.notification_pdf_url)){setMessage("Official links and notification PDF must use HTTPS.");return;}
   if(form.is_verified&&!form.official_source_url.trim()&&!form.official_url.trim()){setMessage("Add an official source URL before marking this vacancy verified.");return;}
+  let categoryRules:Record<string,any>;try{categoryRules=JSON.parse(form.category_eligibility||"{}");if(!categoryRules||Array.isArray(categoryRules)||typeof categoryRules!=="object")throw new Error();}catch{setMessage("Category eligibility must be a valid JSON object.");return;}
   if(form.is_published&&!form.is_verified){setMessage("Verify the official source before publishing this vacancy.");return;}
   setBusy(true);setMessage("");
   const payload={
@@ -54,7 +55,7 @@ export default function AdminJobAlerts(){
    last_date:form.last_date||null,application_start_date:form.application_start_date||null,qualification:form.qualification.trim()||null,state:form.state.trim()||"India",category:form.category,
    posts_count:numberOrNull(form.posts_count),age_min:numberOrNull(form.age_min),age_max:numberOrNull(form.age_max),age_relaxation:form.age_relaxation.trim()||null,
    salary_min:numberOrNull(form.salary_min),salary_max:numberOrNull(form.salary_max),fee_general:numberOrNull(form.fee_general),fee_sc_st:numberOrNull(form.fee_sc_st),fee_obc:numberOrNull(form.fee_obc),
-   vacancy_status:form.vacancy_status,is_verified:form.is_verified,is_published:form.is_published,published:form.is_published,
+   vacancy_status:form.vacancy_status,category_eligibility:categoryRules,is_verified:form.is_verified,is_published:form.is_published,published:form.is_published,
    verified_at:form.is_verified?new Date().toISOString():null,last_verified_at:form.is_verified?new Date().toISOString():null,verification_notes:form.verification_notes.trim()||null
   };
   const result=editing?await sb.from("job_alerts").update(payload).eq("id",editing).select("id").single():await sb.from("job_alerts").insert(payload).select("id").single();
@@ -126,6 +127,7 @@ export default function AdminJobAlerts(){
     <label>Official apply URL (HTTPS)<input type="url" value={form.official_url} onChange={e=>setForm({...form,official_url:e.target.value})}/></label>
     <label>Official source URL (HTTPS)<input type="url" value={form.official_source_url} onChange={e=>setForm({...form,official_source_url:e.target.value})}/></label>
     <label className="wide">Notification PDF URL (HTTPS)<input type="url" value={form.notification_pdf_url} onChange={e=>setForm({...form,notification_pdf_url:e.target.value})}/></label>
+    <label className="wide">Category-wise eligibility JSON<textarea rows={5} value={form.category_eligibility} onChange={e=>setForm({...form,category_eligibility:e.target.value})} placeholder={'{"SC":{"age_relaxation_years":5,"fee":0,"notes":"As per notification"},"ST":{"age_relaxation_years":5}}'}/></label>
     <label className="wide">Details / official eligibility notes<textarea rows={4} value={form.description} onChange={e=>setForm({...form,description:e.target.value})}/></label>
     <label className="wide">Verification notes<textarea rows={2} value={form.verification_notes} onChange={e=>setForm({...form,verification_notes:e.target.value})} placeholder="Source checked, notification date, relevant page…"/></label>
     <label className="wide admin-job-publish"><input type="checkbox" checked={form.is_verified} onChange={e=>setForm({...form,is_verified:e.target.checked})}/> I checked the official notification and source details</label>

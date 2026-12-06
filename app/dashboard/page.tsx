@@ -114,7 +114,7 @@ export default function Dashboard() {
       </div>
 
       <nav className="mu-v2-mobile-nav" aria-label="Mobile student navigation">
-        {navigation.filter(item => !item.soon).map(item => <Link key={item.href} href={item.href} className={item.href === "/dashboard" ? "active" : ""}><i>{item.icon}</i><span>{item.label}</span></Link>)}
+        {navigation.map(item => item.soon ? <span key={item.href} className="is-coming" aria-disabled="true"><i>{item.icon}</i><span>{item.label}</span></span> : <Link key={item.href} href={item.href} className={item.href === "/dashboard" ? "active" : ""}><i>{item.icon}</i><span>{item.label}</span></Link>)}
       </nav>
     </main>
   );

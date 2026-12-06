@@ -3,120 +3,119 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase-browser";
-import PremiumTrialBanner from "@/components/premium-trial-banner";
 
-const dashboardLinks = [
-  { href: "/subject-mock-test", icon: "✦", title: "Subject Mock Tests", description: "Practice topic by topic and improve your score.", tag: "MOST POPULAR" },
-  { href: "/tests", icon: "▤", title: "Special Mock Tests", description: "Attempt complete exam-style practice papers.", tag: "PRACTICE" },
-  { href: "/previous-papers", icon: "◫", title: "Previous Year Papers", description: "Understand the exam pattern with past papers.", tag: "PYQ" },
-  { href: "/syllabus", icon: "☷", title: "Exam Syllabus", description: "Check all subjects and important topics.", tag: "LEARN" },
-  { href: "/test-history", icon: "◷", title: "Test History", description: "See your completed tests and scores.", tag: "YOUR RECORD" },
-  { href: "/leaderboard", icon: "↗", title: "Performance", description: "Track your preparation and progress.", tag: "PROGRESS" },
-  { href: "/feedback", icon: "★", title: "Feedback & Survey", description: "Share your experience and unlock one subject free for 3 days.", tag: "3 DAYS FREE" },
+type DashboardData = {
+  student: { name: string; language: string };
+  tests: { completedToday: number; completedThisWeek: number; publishedAvailable: number; bestScore: number; weeklyAccuracy: number | null };
+  study: { tracked: boolean; message: string };
+  fitness: { tracked: boolean; message: string };
+  upcomingExam: { name: string; date: string } | null;
+  verifiedJobs: { id: string; title: string; organization: string | null; last_date: string | null; official_url: string | null }[];
+  generatedAt: string;
+};
+
+const navigation = [
+  { label: "Home", href: "/dashboard", icon: "⌂" },
+  { label: "Jobs", href: "/job-alerts", icon: "▤" },
+  { label: "Study", href: "/study", icon: "◷", soon: true },
+  { label: "Fitness", href: "/fitness", icon: "⌁", soon: true },
+  { label: "Mock Tests", href: "/subject-mock-test", icon: "✦" },
+  { label: "Profile", href: "/profile", icon: "◎" },
 ];
 
+function Metric({ label, value, detail }: { label: string; value: string | number; detail: string }) {
+  return <article className="mu-v2-metric"><span>{label}</span><strong>{value}</strong><small>{detail}</small></article>;
+}
+
 export default function Dashboard() {
-  const [name, setName] = useState("Student");
-  const [attempts, setAttempts] = useState(0);
-  const [email, setEmail] = useState("");
-  const [emailVerified, setEmailVerified] = useState(false);
-  const [verifyBusy, setVerifyBusy] = useState(false);
-  const [verifyMessage, setVerifyMessage] = useState("");
+  const [data, setData] = useState<DashboardData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
+
+  async function loadDashboard() {
+    setError("");
+    const sb = supabaseBrowser();
+    if (!sb) { setError("Student portal is unavailable. Please refresh the page."); setLoading(false); return; }
+    const { data: sessionData } = await sb.auth.getSession();
+    const token = sessionData.session?.access_token;
+    if (!token) { setError("Your session has expired. Please sign in again."); setLoading(false); return; }
+    const response = await fetch("/api/student/dashboard", {
+      headers: { Authorization: "Bearer " + token },
+      cache: "no-store",
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error || "Unable to load dashboard.");
+    setData(result as DashboardData);
+  }
 
   useEffect(() => {
     let active = true;
     (async () => {
-      const sb = supabaseBrowser();
-      if (!sb) return;
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
-      const [{ data: profile }, { count }] = await Promise.all([
-        sb.from("profiles").select("full_name,email,email_verified").eq("id", user.id).maybeSingle(),
-        sb.from("test_attempts").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-      ]);
-      if (!active) return;
-      setName(profile?.full_name || user.user_metadata?.full_name || "Student");
-      setEmail(profile?.email || user.email || "");
-      setEmailVerified(!!profile?.email_verified);
-      setAttempts(count || 0);
-    })().catch(() => {
-      if (active) setName("Student");
-    });
+      try { await loadDashboard(); }
+      catch (e) { if (active) setError(e instanceof Error ? e.message : "Unable to load dashboard."); }
+      finally { if (active) setLoading(false); }
+    })();
     return () => { active = false; };
   }, []);
 
-  const sendVerification = async () => {
-    setVerifyBusy(true);
-    setVerifyMessage("");
-    try {
-      const sb = supabaseBrowser();
-      if (!sb) throw new Error("Student portal is temporarily unavailable.");
-      const { data: { session } } = await sb.auth.getSession();
-      if (!session) throw new Error("Please sign in again to verify your email.");
-      const response = await fetch("/api/email-verification/send", {
-        method: "POST",
-        headers: { Authorization: "Bearer " + session.access_token },
-      });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || "Could not send the verification email.");
-      setVerifyMessage("Verification link sent. Please check your inbox.");
-    } catch (error) {
-      setVerifyMessage(error instanceof Error ? error.message : "Could not send the verification email.");
-    } finally {
-      setVerifyBusy(false);
-    }
-  };
+  async function refresh() {
+    setRefreshing(true);
+    try { await loadDashboard(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Unable to refresh dashboard."); }
+    finally { setRefreshing(false); }
+  }
 
   return (
-    <main className="mu-dashboard-simple">
-      <section className="mu-dashboard-welcome">
-        <div className="mu-dashboard-welcome-copy">
-          <span className="mu-dashboard-eyebrow"><i /> MISSION UNIFORM OP · STUDENT PORTAL</span>
-          <p className="mu-dashboard-welcome-label">WELCOME BACK</p>
-          <h1>{name}<br /><em>Your mission starts here.</em></h1>
-          <p className="mu-dashboard-intro">Prepare for Odisha Police with focused practice, mock tests and daily progress.</p>
-          <div className="mu-dashboard-actions">
-            <Link href="/subject-mock-test" className="mu-dashboard-primary">Start Mock Test <span>↗</span></Link>
-            <Link href="/syllabus" className="mu-dashboard-secondary">View Syllabus <span>→</span></Link>
-          </div>
-        </div>
-        <div className="mu-dashboard-emblem" aria-hidden="true">
-          <div className="mu-dashboard-emblem-ring"><div className="mu-dashboard-emblem-core"><span>★</span><b>MU</b><small>UNIFORM OP</small></div></div>
-          <p>DISCIPLINE · COURAGE · SERVICE</p>
-        </div>
-        <div className="mu-dashboard-welcome-foot"><span>01 / PREPARE</span><span>02 / PRACTICE</span><span>03 / SUCCEED</span></div>
-      </section>
+    <main className="mu-v2-dashboard">
+      <aside className="mu-v2-sidebar" aria-label="Student navigation">
+        <div className="mu-v2-brand"><span className="mu-v2-brand-mark">MU</span><span><b>MISSION UNIFORM</b><small>आपकी वर्दी, आपका सपना।</small></span></div>
+        <p className="mu-v2-nav-caption">STUDENT MENU</p>
+        <nav>{navigation.map(item => item.soon
+          ? <span key={item.href} className="mu-v2-nav-item is-coming" aria-disabled="true" title="Coming in the next development phase"><i>{item.icon}</i>{item.label}<small>SOON</small></span>
+          : <Link key={item.href} href={item.href} className={"mu-v2-nav-item" + (item.href === "/dashboard" ? " is-active" : "")}><i>{item.icon}</i>{item.label}</Link>)}</nav>
+        <div className="mu-v2-sidebar-note"><b>YOUR MISSION</b><p>Discipline today. Pride in uniform tomorrow.</p></div>
+      </aside>
 
-      <PremiumTrialBanner />
+      <div className="mu-v2-main">
+        <header className="mu-v2-topbar">
+          <div><span>STUDENT COMMAND CENTER</span><h1>My Dashboard</h1></div>
+          <div className="mu-v2-top-actions"><span className="mu-v2-live"><i /> STUDENT PORTAL</span><button onClick={() => void refresh()} disabled={refreshing}>{refreshing ? "Refreshing…" : "↻ Refresh"}</button></div>
+        </header>
 
-      {!emailVerified && (
-        <section className="mu-dashboard-email" role="status">
-          <div><b>Email verification pending</b><p>{email ? "Verification link will be sent to " + email + "." : "Verify your email to keep your account details up to date."} You can continue practising.</p>{verifyMessage && <small>{verifyMessage}</small>}</div>
-          <button type="button" onClick={sendVerification} disabled={verifyBusy}>{verifyBusy ? "Sending…" : "Verify Email"}</button>
+        {error && <section className="mu-v2-error" role="alert"><span>{error}</span><button onClick={() => void refresh()}>Try again</button></section>}
+
+        <section className="mu-v2-welcome">
+          <div><span className="mu-v2-kicker">YOUR JOURNEY · YOUR DISCIPLINE · YOUR FUTURE</span><h2>{loading ? "Welcome back, Student" : "Welcome back, " + (data?.student.name || "Student")}!</h2><p>Every focused day brings you one step closer to your goal. Keep your preparation consistent.</p><div className="mu-v2-welcome-actions"><Link href="/subject-mock-test">Start practising <b>↗</b></Link><Link href="/job-alerts">Explore job updates <b>→</b></Link></div></div>
+          <div className="mu-v2-crest" aria-hidden="true"><span>★</span><b>MU</b><small>DISCIPLINE · COURAGE · SERVICE</small></div>
         </section>
-      )}
 
-      <section className="mu-dashboard-overview">
-        <div><span className="mu-dashboard-section-kicker">YOUR PREPARATION</span><h2>Ready for today’s practice?</h2><p>Keep learning one step at a time.</p></div>
-        <div className="mu-dashboard-attempts"><b>{attempts}</b><span>Tests attempted</span></div>
-      </section>
+        <div className="mu-v2-section-heading"><div><span>YOUR PERFORMANCE</span><h2>Preparation overview</h2></div><small>Based on your saved test attempts · India time</small></div>
+        <section className="mu-v2-metrics">
+          <Metric label="Tests completed today" value={loading ? "—" : data?.tests.completedToday ?? 0} detail="Successfully submitted today" />
+          <Metric label="Tests this week" value={loading ? "—" : data?.tests.completedThisWeek ?? 0} detail="Submitted since Monday" />
+          <Metric label="Available mock tests" value={loading ? "—" : data?.tests.publishedAvailable ?? 0} detail="Published test papers" />
+          <Metric label="Weekly accuracy" value={loading ? "—" : data?.tests.weeklyAccuracy === null || data?.tests.weeklyAccuracy === undefined ? "—" : data.tests.weeklyAccuracy + "%"} detail="Correct answers ÷ total questions" />
+        </section>
 
-      <section className="mu-dashboard-links" aria-label="Student study sections">
-        {dashboardLinks.map((item, index) => (
-          <Link href={item.href} className="mu-dashboard-link-card" key={item.href}>
-            <div className="mu-dashboard-card-top"><span className="mu-dashboard-card-icon">{item.icon}</span><span className="mu-dashboard-card-tag">{item.tag}</span></div>
-            <h3>{item.title}</h3>
-            <p>{item.description}</p>
-            <span className="mu-dashboard-card-open">OPEN SECTION <b>↗</b></span>
-          </Link>
-        ))}
-      </section>
+        <div className="mu-v2-section-heading"><div><span>YOUR DAILY ROUTINE</span><h2>Study & fitness</h2></div></div>
+        <section className="mu-v2-feature-grid">
+          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">◷</div><span className="mu-v2-feature-status">NEXT PHASE</span><h3>Study Planner</h3><p>Daily timetable, study timer, revision reminders and saved study reports.</p><small>Study records are not yet enabled. No study hours are estimated.</small></article>
+          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">⌁</div><span className="mu-v2-feature-status">NEXT PHASE</span><h3>Fitness Tracker</h3><p>Running distance, steps, workouts and physical preparation progress.</p><small>GPS and step records are not yet enabled. No activity is fabricated.</small></article>
+          <article className="mu-v2-feature-card"><div className="mu-v2-feature-icon">▣</div><span className="mu-v2-feature-status">LIVE</span><h3>Mock Test Practice</h3><p>Continue your exam preparation with published practice papers and subject tests.</p><Link href="/subject-mock-test">Open mock tests ↗</Link></article>
+        </section>
 
-      <section className="mu-dashboard-quote">
-        <span>YOUR DAILY MISSION</span>
-        <h2>Practise every day. Get closer to your uniform.</h2>
-        <p>MISSION UNIFORM OP · Odisha Police Exam Preparation</p>
-      </section>
+        <div className="mu-v2-section-heading"><div><span>OFFICIAL OPPORTUNITIES</span><h2>Latest verified job updates</h2></div><Link href="/job-alerts">View all jobs →</Link></div>
+        <section className="mu-v2-jobs">
+          {loading ? <p className="mu-v2-empty">Loading verified vacancies…</p> : data?.verifiedJobs?.length ? data.verifiedJobs.map(job => <article key={job.id}><div><span className="mu-v2-verified">✓ VERIFIED</span><h3>{job.title}</h3><p>{job.organization || "Recruiting department not specified"}{job.last_date ? " · Last date: " + new Date(job.last_date + "T00:00:00").toLocaleDateString("en-IN") : ""}</p></div>{job.official_url ? <a href={job.official_url} target="_blank" rel="noopener noreferrer">Official notice ↗</a> : <Link href="/job-alerts">View details →</Link>}</article>) : <p className="mu-v2-empty">No currently published verified vacancies are available. Check the Job Portal for updates.</p>}
+        </section>
+
+        <section className="mu-v2-bottom-note"><span>MISSION UNIFORM</span><b>आपकी वर्दी, आपका सपना।</b><p>Prepare with purpose. Practise with discipline. Serve with pride.</p></section>
+      </div>
+
+      <nav className="mu-v2-mobile-nav" aria-label="Mobile student navigation">
+        {navigation.filter(item => !item.soon).map(item => <Link key={item.href} href={item.href} className={item.href === "/dashboard" ? "active" : ""}><i>{item.icon}</i><span>{item.label}</span></Link>)}
+      </nav>
     </main>
   );
 }

@@ -7497,3 +7497,41 @@ button, a, input, select, textarea { touch-action: manipulation; }
 .mu-fitness-privacy{margin:13px 0;color:#9aa4b2;font-size:9px;line-height:1.7}
 @media(max-width:950px){.mu-fitness-entry-grid{grid-template-columns:1fr 1fr}.mu-fitness-entry-grid>.mu-fitness-panel:last-child{grid-column:1/-1}.mu-fitness-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.mu-fitness-hero{align-items:flex-start;flex-direction:column;padding:21px}.mu-fitness-live{align-items:flex-start;width:100%;padding-top:13px;border-top:1px solid #ffffff20}.mu-fitness-live span{text-align:left}.mu-fitness-entry-grid,.mu-fitness-bottom-grid{grid-template-columns:1fr}.mu-fitness-entry-grid>.mu-fitness-panel:last-child{grid-column:auto}.mu-fitness-route{grid-template-columns:1fr}.mu-fitness-panel{padding:14px}.mu-fitness-bars{gap:5px}.mu-fitness-bars>div>span{font-size:7px}}
+
+
+/* MISSION UNIFORM — Phase 5 verified government job portal */
+.mu-jobs-toolbar-v2{display:grid;grid-template-columns:minmax(220px,2fr) repeat(3,minmax(130px,1fr)) auto auto;gap:9px;align-items:center}
+.mu-jobs-toolbar-v2 input,.mu-jobs-toolbar-v2 select{min-width:0;min-height:42px;padding:9px 11px;border:1px solid #dfe5ed;border-radius:9px;background:#fff;color:#0b1f3a;font-size:11px}
+.mu-jobs-toolbar-v2 button{min-height:40px;padding:0 11px;border:1px solid #dfe5ed;border-radius:9px;background:#fff;color:#536174;font-size:10px;font-weight:800;cursor:pointer}
+.mu-jobs-toolbar-v2 button.active{border-color:#c9a227;background:#fbf6e8;color:#8a6816}
+.mu-jobs-eligibility{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:end;gap:14px;margin:14px 0;padding:16px;border:1px solid #e8dfc5;border-radius:13px;background:#fbf8ef}
+.mu-jobs-eligibility>div>span,.mu-jobs-subhead>div>span{color:#9b7619;font-size:9px;font-weight:900;letter-spacing:.13em}
+.mu-jobs-eligibility h2,.mu-jobs-subhead h2{margin:5px 0;color:#0b1f3a;font-size:17px;font-weight:900}
+.mu-jobs-eligibility p{margin:0;color:#8792a1;font-size:9px;line-height:1.5}
+.mu-jobs-eligibility label{display:grid;gap:5px;color:#596679;font-size:10px;font-weight:800}
+.mu-jobs-eligibility input{min-height:38px;padding:8px 10px;border:1px solid #e1d7bb;border-radius:8px;background:#fff;color:#0b1f3a;font-size:11px}
+.mu-jobs-updates{margin:14px 0;padding:16px;border:1px solid #e5eaf1;border-radius:14px;background:#fff}
+.mu-jobs-subhead{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:20px 0 11px}
+.mu-jobs-subhead>small{color:#8a95a4;font-size:10px}
+.mu-jobs-updates article{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #edf0f4}
+.mu-jobs-updates article>span{flex:0 0 88px;color:#9a7519;font-size:8px;font-weight:900;letter-spacing:.08em}
+.mu-jobs-updates article>div{display:grid;flex:1;gap:4px;min-width:0}
+.mu-jobs-updates article b{color:#0b1f3a;font-size:11px}.mu-jobs-updates article small{color:#8792a1;font-size:9px;line-height:1.5}
+.mu-jobs-updates article>a{flex:0 0 auto;color:#987319;text-decoration:none;font-size:9px;font-weight:900}
+.mu-jobs-updates>p{margin:0;color:#8792a1;font-size:10px}
+.mu-job-card-v2 .mu-job-org{color:#6c7889;font-size:10px;font-weight:800}
+.mu-job-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.mu-job-facts>span{display:flex;min-width:0;flex-direction:column;gap:5px;padding:10px;border:1px solid #edf0f4;border-radius:9px;background:#fbfcfd}
+.mu-job-facts small{color:#9b7619;font-size:8px;font-weight:900;letter-spacing:.1em}
+.mu-job-facts b{color:#344256;font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.mu-job-eligibility-result{margin:10px 0;padding:10px 12px;border:1px solid #d9e6f5;border-radius:9px;background:#f2f7fd;color:#27486d;font-size:10px;line-height:1.6}
+.mu-job-card-v2 .mu-job-card-bottom{align-items:flex-start;gap:12px}
+.mu-job-card-v2 .mu-job-card-bottom>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.mu-job-card-v2 .mu-job-card-bottom button{padding:7px 9px;border:1px solid #e2e8f0;border-radius:7px;background:#fff;color:#536174;font-size:9px;font-weight:800;cursor:pointer}
+.mu-job-card-v2 .mu-job-card-bottom button:disabled{opacity:.5;cursor:wait}
+.mu-job-card-v2 .mu-job-card-bottom a{color:#987319;font-size:9px;font-weight:900;text-decoration:none}
+.mu-job-admin .admin-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mu-job-admin .admin-form-grid .wide{grid-column:1/-1}
+.mu-job-admin .admin-job-search{width:100%;min-height:40px;margin-bottom:12px;padding:9px 11px;border:1px solid #dfe5ed;border-radius:8px}
+@media(max-width:1050px){.mu-jobs-toolbar-v2{grid-template-columns:1fr 1fr 1fr}.mu-jobs-toolbar-v2 input{grid-column:1/-1}.mu-jobs-eligibility{grid-template-columns:1fr 1fr}.mu-jobs-eligibility>div{grid-column:1/-1}}
+@media(max-width:650px){.mu-jobs-toolbar-v2{grid-template-columns:1fr 1fr}.mu-jobs-toolbar-v2 input{grid-column:1/-1}.mu-jobs-eligibility{grid-template-columns:1fr}.mu-jobs-eligibility>div{grid-column:auto}.mu-job-facts{grid-template-columns:1fr 1fr}.mu-jobs-updates article{align-items:flex-start;flex-wrap:wrap}.mu-jobs-updates article>div{flex-basis:calc(100% - 110px)}.mu-jobs-updates article>a{margin-left:90px}.mu-job-card-v2 .mu-job-card-bottom{flex-direction:column}.mu-job-card-v2 .mu-job-card-bottom>div{justify-content:flex-start}.mu-job-admin .admin-form-grid{grid-template-columns:1fr}}

@@ -2,6 +2,7 @@ import { isRegisteredStudentDevice } from "@/lib/verify-student-device";
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { getServiceSupabase } from "@/lib/server-supabase";
+import { getPremiumAccess } from "@/lib/premium-access";
 
 export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
   try {
@@ -12,6 +13,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     const {data:userData,error:authError}=await service.auth.getUser(token);
     if(authError||!userData.user)return NextResponse.json({error:"Your login session has expired. Please login again."},{status:401});
     if (!(await isRegisteredStudentDevice(req, userData.user.id))) return NextResponse.json({error:"This account is not active on this registered device."},{status:403});
+    const premiumAccess = await getPremiumAccess(service, userData.user.id);
     const indiaToday = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     const indiaDayStart = new Date(indiaToday + "T00:00:00+05:30").toISOString();
     const indiaDayEnd = new Date(new Date(indiaDayStart).getTime() + 24 * 60 * 60 * 1000).toISOString();
@@ -22,7 +24,7 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
       .gte("submitted_at", indiaDayStart)
       .lt("submitted_at", indiaDayEnd);
     if (usageError) throw usageError;
-    if ((submittedToday || 0) >= 2) {
+    if (!premiumAccess.isPremium && (submittedToday || 0) >= 2) {
       return NextResponse.json({ error: "You have used both free mock-test submissions for today. Come back after midnight (India time) or unlock Premium for more tests.", daily_limit_reached: true, daily_limit: 2, timezone: "Asia/Kolkata" }, { status: 429 });
     }
     const url=process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -34,21 +36,19 @@ export async function POST(req:NextRequest,{params}:{params:Promise<{id:string}>
     if(targetError||!targetTest)return NextResponse.json({error:"Test not found or not published."},{status:404});
     const {data:subject}=await service.from("subjects").select("name_en,name_hi").eq("id",targetTest.subject_id).maybeSingle();
 
-    // Server-side 24-hour account trial. After expiry, a student must have
-    // active paid access for the test's subject (or the subject is configured free).
-    const trialEndsAt = new Date(new Date(userData.user.created_at).getTime() + 24 * 60 * 60 * 1000);
-    const trialActive = Number.isFinite(trialEndsAt.getTime()) && trialEndsAt.getTime() > Date.now();
+    // Premium membership and the one-time activated 180-minute trial are server-authoritative.
     const [{data:subjectConfig},{data:purchase}] = await Promise.all([
       service.from("subject_access_settings").select("price_paise,is_enabled").eq("subject_id",targetTest.subject_id).maybeSingle(),
       service.from("student_subject_access").select("expires_at").eq("user_id",userData.user.id).eq("subject_id",targetTest.subject_id).maybeSingle()
     ]);
     const paidAccessActive = Boolean(purchase && (!purchase.expires_at || new Date(purchase.expires_at).getTime() > Date.now()));
     const freeForever = Number(subjectConfig?.price_paise) === 0;
-    if (!trialActive && !paidAccessActive && !freeForever) {
+    if (!premiumAccess.isPremium && !paidAccessActive && !freeForever) {
       return NextResponse.json({
-        error:"Your 24-hour free access has ended. Unlock this subject with Premium to continue.",
+        error:"This test requires Premium access or an active subject entitlement. Activate your one-time 3-hour trial or upgrade to Premium.",
         premium_required:true,
-        trial_expires_at:trialEndsAt.toISOString()
+        trial_available:!premiumAccess.trialUsed,
+        trial_expires_at:premiumAccess.trialExpiresAt
       },{status:402});
     }
     const isOdiaGrammar=/odia\s*(grammar|language)|ଓଡ଼ିଆ\s*(ବ୍ୟାକରଣ|ଭାଷା)/i.test(String(subject?.name_en||subject?.name_hi||""));

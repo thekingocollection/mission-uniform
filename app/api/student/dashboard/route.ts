@@ -44,22 +44,24 @@ export async function GET(req: NextRequest) {
     const weekStart = indiaWeekStart(now);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 
-    const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult, runningResult, fitnessResult] = await Promise.all([
-      db.from("profiles").select("full_name,preferred_language,role").eq("id", auth.user.id).maybeSingle(),
+    const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult, runningResult, fitnessResult, allAttemptsCountResult, jobsCountResult] = await Promise.all([
+      db.from("profiles").select("full_name,preferred_language,role,student_code").eq("id", auth.user.id).maybeSingle(),
       db.from("test_attempts")
         .select("id,score,correct_count,wrong_count,total_questions,submitted_at")
         .eq("user_id", auth.user.id).eq("is_submitted", true)
-        .gte("submitted_at", weekStart).order("submitted_at", { ascending: false }).limit(500),
+        .gte("submitted_at", weekStart).lt("submitted_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("submitted_at", { ascending: false }).limit(500),
       db.from("test_papers").select("id", { count: "exact", head: true }).eq("status", "published"),
-      db.from("job_alerts").select("id,title,organization,last_date,official_url")
+      db.from("job_alerts").select("id,title,organization,department,location,state,qualification,last_date,official_url,notification_pdf_url,official_source_url,is_verified,last_verified_at")
         .eq("is_published", true).eq("is_verified", true)
         .or("last_date.is.null,last_date.gte." + today)
-        .order("last_date", { ascending: true, nullsFirst: false }).limit(4),
+        .order("last_date", { ascending: true, nullsFirst: false }).limit(5),
       db.from("study_sessions").select("started_at,last_resumed_at,accumulated_seconds,status")
-        .eq("user_id", auth.user.id).gte("started_at", dayStart).order("started_at", { ascending: false }).limit(200),
+        .eq("user_id", auth.user.id).gte("started_at", weekStart).lt("started_at", new Date(new Date(dayStart).getTime() + 24 * 60 * 60 * 1000).toISOString()).order("started_at", { ascending: false }).limit(500),
       db.from("study_tasks").select("id,target_minutes,status").eq("user_id", auth.user.id).eq("task_date", today).limit(200),
       db.from("running_sessions").select("distance_meters,started_at").eq("user_id", auth.user.id).gte("started_at", weekStart).limit(300),
-      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", weekStart).lte("log_date", today).limit(200),
+      db.from("fitness_logs").select("log_date,log_type,quantity").eq("user_id", auth.user.id).gte("log_date", new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(new Date(weekStart).getTime() + 330 * 60 * 1000))).lte("log_date", today).limit(500),
+      db.from("test_attempts").select("id", { count: "exact", head: true }).eq("user_id", auth.user.id).eq("is_submitted", true),
+      db.from("job_alerts").select("id", { count: "exact", head: true }).eq("is_published", true).eq("is_verified", true).or("last_date.is.null,last_date.gte." + today),
     ]);
     if (profileResult.error) throw profileResult.error;
     if (attemptsResult.error) throw attemptsResult.error;
@@ -69,18 +71,22 @@ export async function GET(req: NextRequest) {
     if (studyTasksResult.error) throw studyTasksResult.error;
     if (runningResult.error) throw runningResult.error;
     if (fitnessResult.error) throw fitnessResult.error;
+    if (allAttemptsCountResult.error) throw allAttemptsCountResult.error;
+    if (jobsCountResult.error) throw jobsCountResult.error;
 
     const attempts = attemptsResult.data || [];
     const todaysAttempts = attempts.filter(item => item.submitted_at && item.submitted_at >= dayStart);
     const weekCorrect = attempts.reduce((sum, item) => sum + Number(item.correct_count || 0), 0);
     const weekQuestions = attempts.reduce((sum, item) => sum + Number(item.total_questions || 0), 0);
     const bestScore = attempts.reduce((best, item) => Math.max(best, Number(item.score || 0)), 0);
-    const studySecondsToday = (studySessionsResult.data || []).reduce((sum, session) => {
+    const studySeconds = (studySessionsResult.data || []).map(session => {
       const running = session.status === "active"
         ? Math.max(0, Math.floor((now.getTime() - new Date(session.last_resumed_at).getTime()) / 1000))
         : 0;
-      return sum + Number(session.accumulated_seconds || 0) + running;
-    }, 0);
+      return { startedAt: new Date(session.started_at).getTime(), seconds: Number(session.accumulated_seconds || 0) + running };
+    });
+    const studySecondsToday = studySeconds.filter(session => session.startedAt >= new Date(dayStart).getTime()).reduce((sum, session) => sum + session.seconds, 0);
+    const studySecondsWeek = studySeconds.reduce((sum, session) => sum + session.seconds, 0);
     const todayTasks = studyTasksResult.data || [];
     const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);
     const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
@@ -89,12 +95,40 @@ export async function GET(req: NextRequest) {
     const stepsToday = fitnessRows.find(row => row.log_type === "steps" && row.log_date === today)?.quantity || 0;
     const workoutsThisWeek = fitnessRows.filter(row => row.log_type === "workout").length;
     const runningMetersThisWeek = runningRows.reduce((sum, row) => sum + Number(row.distance_meters || 0), 0);
+    const weeklyWrong = attempts.reduce((sum, item) => sum + Number(item.wrong_count || 0), 0);
+    const completedTests = allAttemptsCountResult.count || 0;
+    const latestJobs = jobsResult.data || [];
+    const publishedJobCount = jobsCountResult.count || 0;
 
     return NextResponse.json({
       student: {
         name: profileResult.data?.full_name || auth.user.user_metadata?.full_name || "Student",
         language: profileResult.data?.preferred_language || "hi",
+        email: auth.user.email || "",
+        emailVerified: Boolean(auth.user.email_confirmed_at),
+        studentCode: profileResult.data?.student_code || null,
       },
+      stats: {
+        completedTests,
+        testsToday: todaysAttempts.length,
+        testsThisWeek: attempts.length,
+        weeklyAccuracy: weekQuestions ? Math.round((weekCorrect / weekQuestions) * 100) : null,
+        weeklyCorrect: weekCorrect,
+        weeklyWrong,
+        weeklyQuestions: weekQuestions,
+        studySecondsToday,
+        studySecondsWeek,
+        studyTasksToday: todayTasks.length,
+        completedStudyTasksToday: completedStudyTasks,
+        studyTargetMinutesToday: plannedStudyMinutes,
+        stepsToday: Number(stepsToday || 0),
+        workoutsThisWeek,
+        runningMetersWeek: runningMetersThisWeek,
+        runningDurationWeek: runningRows.reduce((sum, row) => sum + Number(row.duration_seconds || 0), 0),
+        runningSessionsThisWeek: runningRows.length,
+      },
+      latestJobs,
+      publishedJobCount,
       tests: {
         completedToday: todaysAttempts.length,
         freeSubmissionsRemainingToday: Math.max(0, 2 - todaysAttempts.length),
@@ -113,7 +147,7 @@ export async function GET(req: NextRequest) {
       },
       fitness: { tracked: true, stepsToday, runningMetersThisWeek, runningSessionsThisWeek: runningRows.length, workoutsThisWeek },
       upcomingExam: null,
-      verifiedJobs: jobsResult.data || [],
+      verifiedJobs: latestJobs,
       generatedAt: now.toISOString(),
       timezone: "Asia/Kolkata",
     }, { headers: { "Cache-Control": "private, no-store" } });

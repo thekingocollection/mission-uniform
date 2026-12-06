@@ -7,14 +7,14 @@ export default function StudyPlannerPage() {
         <div className="mu-home-hero-copy">
           <span className="mu-home-kicker"><i /> MISSION UNIFORM · STUDY MANAGEMENT</span>
           <p className="mu-home-overline">PHASE 3 · NEXT DEVELOPMENT MODULE</p>
-          <h1>Your Study Planner is next.</h1>
-          <p className="mu-home-lead">The Study Planner will add daily and weekly timetables, subject-wise sessions, a pause/resume study timer, revision reminders and saved progress reports.</p>
+          <h1>Your Study Planner is in the next build step.</h1>
+          <p className="mu-home-lead">The existing Supabase database already has private study_tasks, study_sessions and study_notes tables. The next step is to connect them to a complete timetable, subject-wise session timer, revision reminders and saved progress reports.</p>
           <div className="mu-home-hero-actions"><Link href="/dashboard" className="mu-home-btn-gold">Back to Dashboard <span>→</span></Link><Link href="/subject-mock-test" className="mu-home-btn-outline">Practice Mock Tests <span>↗</span></Link></div>
         </div>
       </section>
       <section className="mu-home-panel" style={{ marginTop: 24 }}>
-        <div className="mu-home-panel-heading"><div><span className="mu-home-section-kicker">CURRENT STATUS</span><h2>Study data is not being tracked yet</h2></div></div>
-        <p className="mu-home-muted">No study hours, study streaks or target-completion figures are shown until the study-session database and timer are implemented. Your existing mock-test history remains available.</p>
+        <div className="mu-home-panel-heading"><div><span className="mu-home-section-kicker">CURRENT STATUS</span><h2>Study records are ready; the planner interface is not complete</h2></div></div>
+        <p className="mu-home-muted">The study tables and owner-only Row Level Security policies exist, but currently contain no saved records. This page will become the full study workspace in Phase 3; no study hours or streaks are fabricated.</p>
       </section>
     </main>
   );

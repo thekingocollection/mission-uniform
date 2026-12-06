@@ -44,7 +44,7 @@ export async function GET(req: NextRequest) {
     const weekStart = indiaWeekStart(now);
     const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(now);
 
-    const [profileResult, attemptsResult, testCountResult, jobsResult] = await Promise.all([
+    const [profileResult, attemptsResult, testCountResult, jobsResult, studySessionsResult, studyTasksResult] = await Promise.all([
       db.from("profiles").select("full_name,preferred_language,role").eq("id", auth.user.id).maybeSingle(),
       db.from("test_attempts")
         .select("id,score,correct_count,wrong_count,total_questions,submitted_at")
@@ -59,13 +59,13 @@ export async function GET(req: NextRequest) {
     if (profileResult.error) throw profileResult.error;
     if (attemptsResult.error) throw attemptsResult.error;
     if (testCountResult.error) throw testCountResult.error;
-    if (jobsResult.error) throw jobsResult.error;
+    if (jobsResult.error) throw jobsResult.error;\n    if (studySessionsResult.error) throw studySessionsResult.error;\n    if (studyTasksResult.error) throw studyTasksResult.error;
 
     const attempts = attemptsResult.data || [];
     const todaysAttempts = attempts.filter(item => item.submitted_at && item.submitted_at >= dayStart);
     const weekCorrect = attempts.reduce((sum, item) => sum + Number(item.correct_count || 0), 0);
     const weekQuestions = attempts.reduce((sum, item) => sum + Number(item.total_questions || 0), 0);
-    const bestScore = attempts.reduce((best, item) => Math.max(best, Number(item.score || 0)), 0);
+    const bestScore = attempts.reduce((best, item) => Math.max(best, Number(item.score || 0)), 0);\n    const studySecondsToday = (studySessionsResult.data || []).reduce((sum, session) => {\n      const running = session.status === "active" ? Math.max(0, Math.floor((now.getTime() - new Date(session.last_resumed_at).getTime()) / 1000)) : 0;\n      return sum + Number(session.accumulated_seconds || 0) + running;\n    }, 0);\n    const todayTasks = studyTasksResult.data || [];\n    const plannedStudyMinutes = todayTasks.reduce((sum, task) => sum + Number(task.target_minutes || 0), 0);\n    const completedStudyTasks = todayTasks.filter(task => task.status === "completed").length;
 
     return NextResponse.json({
       student: {
@@ -79,7 +79,7 @@ export async function GET(req: NextRequest) {
         bestScore,
         weeklyAccuracy: weekQuestions ? Math.round((weekCorrect / weekQuestions) * 100) : null,
       },
-      study: { tracked: false, message: "Study Planner will be enabled in the next development phase." },
+      study: { tracked: true, secondsToday: studySecondsToday, minutesToday: Math.floor(studySecondsToday / 60), plannedMinutesToday: plannedStudyMinutes, completedTasksToday: completedStudyTasks, totalTasksToday: todayTasks.length },
       fitness: { tracked: false, message: "Fitness tracking will be enabled in a later development phase." },
       upcomingExam: null,
       verifiedJobs: jobsResult.data || [],

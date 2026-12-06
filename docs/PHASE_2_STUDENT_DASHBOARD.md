@@ -9,7 +9,7 @@ Branch: `feature/mission-uniform-platform-upgrade`
 - Dashboard uses the existing authenticated `GET /api/student/dashboard` endpoint; no duplicate dashboard API is retained.
 - The endpoint validates the Supabase bearer token and existing registered-device check.
 - The service-role dashboard queries for study sessions, study tasks, running sessions and fitness logs are explicitly scoped to the authenticated `auth.user.id`. This fixes a cross-student data-isolation defect.
-- Dashboard displays saved study-session seconds (including the live active segment), today's study tasks and completion count, weekly running distance/session count/duration, today's saved steps, weekly workout entries, submitted test attempts and weekly test accuracy.
+- Dashboard displays saved study-session seconds (including the live active segment), today's study tasks and completion count, target-minute completion percentage, study and fitness streaks, weekly running distance/session count/duration, today's saved steps, weekly workout entries, submitted test attempts and weekly test accuracy.
 - Latest jobs are limited to verified, published and non-expired notices.
 - India day/week calculations use `Asia/Kolkata`.
 - Existing study and fitness tables are reused; no duplicate tables or migrations were added.
@@ -42,4 +42,4 @@ Branch: `feature/mission-uniform-platform-upgrade`
 - No Render deployment, production SQL migration or live student-browser test was performed.
 
 ## Deployment safety
-The feature branch is diverged from current `main` (124 commits ahead and 4 behind at the last comparison). It contains earlier Study Planner, Fitness, Job Portal, mock-quota and Premium implementation work. Do not merge/deploy until branch reconciliation and a successful build/typecheck are completed.
+The feature branch is diverged from current `main` (129 commits ahead and 4 behind at the last comparison). It contains earlier Study Planner, Fitness, Job Portal, mock-quota and Premium implementation work. Do not merge/deploy until branch reconciliation and a successful build/typecheck are completed.

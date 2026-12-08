@@ -59,7 +59,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className={open ? "site-header mu-nav-open" : "site-header"}>
+    <header className={open ? "site-header mu-student-header mu-nav-open" : "site-header mu-student-header"}>
       <Link className="brand" href="/" onClick={() => setOpen(false)}>
         <span>MISSION <b>UNIFORM OP</b><small>आपकी वर्दी, आपका सपना।</small></span>
       </Link>
@@ -97,7 +97,7 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer className="footer">
+    <footer className="footer mu-student-footer">
       <div><b>MISSION UNIFORM</b><p>Odisha Police & Government Exam Preparation</p></div>
       <div className="footer-links">
         <Link href="/about">About</Link><Link href="/contact">Contact</Link>
@@ -178,5 +178,5 @@ function StudentAccessGate({ children }: { children: React.ReactNode }) {
 export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   if (path.startsWith("/admin")) return <>{children}</>;
-  return <><SiteHeader /><main className="main-wrap"><SponsorBanner placement={path.startsWith("/syllabus") ? "syllabus_top" : "global_top"} /><StudentAccessGate>{children}</StudentAccessGate><SponsorBanner placement="below_content" /></main><SiteFooter /></>;
+  return <><SiteHeader /><main className="main-wrap mu-student-main"><SponsorBanner placement={path.startsWith("/syllabus") ? "syllabus_top" : "global_top"} /><StudentAccessGate>{children}</StudentAccessGate><SponsorBanner placement="below_content" /></main><SiteFooter /></>;
 }

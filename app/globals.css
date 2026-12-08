@@ -7414,3 +7414,219 @@ input, select, textarea {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+
+/* =========================================================
+   MISSION UNIFORM — STUDENT EXPERIENCE PREMIUM LAYER
+   Scoped to public/student shell; admin routes are not targeted.
+   ========================================================= */
+.mu-student-header {
+  --mu-student-navy: #0B1F3A;
+  --mu-student-navy-deep: #071426;
+  --mu-student-gold: #C9A227;
+  --mu-student-cream: #F8F6F0;
+  --mu-student-paper: #FFFFFF;
+  background: rgba(11,31,58,.97) !important;
+  color: #fff !important;
+  border-bottom: 2px solid var(--mu-student-gold) !important;
+  box-shadow: 0 8px 28px rgba(7,20,38,.16) !important;
+  backdrop-filter: blur(16px);
+}
+.mu-student-header .brand {
+  position: relative;
+  isolation: isolate;
+  color: #fff !important;
+  transition: transform .28s ease, filter .28s ease;
+}
+.mu-student-header .brand::before {
+  content: "★";
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-right: 11px;
+  border: 1px solid rgba(201,162,39,.8);
+  border-radius: 11px;
+  color: #F2D77F;
+  background: linear-gradient(145deg,rgba(201,162,39,.2),rgba(255,255,255,.04));
+  box-shadow: 0 0 0 4px rgba(201,162,39,.07);
+  animation: mu-student-crest-in .8s cubic-bezier(.2,.8,.2,1) both;
+}
+.mu-student-header .brand:hover { transform: translateY(-1px); filter: drop-shadow(0 5px 12px rgba(201,162,39,.2)); }
+.mu-student-header .brand span { color: #fff !important; }
+.mu-student-header .brand b { color: #E8C766 !important; }
+.mu-student-header .brand small { color: #D8DFE8 !important; }
+.mu-student-header .nav a { color: #E7ECF3 !important; transition: color .2s ease, background .2s ease, transform .2s ease; }
+.mu-student-header .nav a:hover,
+.mu-student-header .nav a.active {
+  color: #FFE49A !important;
+  background: rgba(201,162,39,.15) !important;
+  transform: translateY(-1px);
+}
+.mu-student-header .nav-login,
+.mu-student-header .nav-register {
+  border: 1px solid rgba(201,162,39,.7) !important;
+  background: linear-gradient(135deg,#D8B54D,#B88A18) !important;
+  color: #071426 !important;
+  box-shadow: 0 5px 14px rgba(201,162,39,.18);
+}
+.mu-student-header .menu-toggle { color: #F3D982 !important; border-color: rgba(201,162,39,.65) !important; }
+.mu-student-main {
+  --mu-student-navy: #0B1F3A;
+  --mu-student-navy-deep: #071426;
+  --mu-student-gold: #C9A227;
+  --mu-student-cream: #F8F6F0;
+  --mu-student-paper: #FFFFFF;
+  color: #172033;
+  background: var(--mu-student-cream);
+  min-height: 62vh;
+}
+.mu-student-main .mu-dashboard-welcome,
+.mu-student-main .mu-tests-welcome {
+  background: linear-gradient(125deg,#071426 0%,#0B1F3A 64%,#18395D 100%) !important;
+  border: 1px solid rgba(201,162,39,.52) !important;
+  box-shadow: 0 18px 44px rgba(7,20,38,.15), inset 0 1px rgba(255,255,255,.08) !important;
+}
+.mu-student-main .mu-dashboard-welcome,
+.mu-student-main .mu-dashboard-overview,
+.mu-student-main .mu-dashboard-links,
+.mu-student-main .mu-dashboard-quote,
+.mu-student-main .mu-auth-card,
+.mu-student-main .mu-password-page .auth-card {
+  animation: mu-student-rise-in .55s cubic-bezier(.2,.75,.25,1) both;
+}
+.mu-student-main .mu-dashboard-emblem-ring {
+  border-color: rgba(201,162,39,.65) !important;
+  box-shadow: 0 0 0 8px rgba(201,162,39,.08), 0 0 42px rgba(201,162,39,.14);
+  animation: mu-student-emblem-float 4.5s ease-in-out infinite;
+}
+.mu-student-main .mu-dashboard-emblem-core span,
+.mu-student-main .mu-dashboard-welcome h1 em { color: #E8C766 !important; }
+.mu-student-main .mu-dashboard-primary,
+.mu-student-main .mu-dashboard-email button {
+  background: linear-gradient(135deg,#E1C05E,#B88A18) !important;
+  color: #071426 !important;
+  border: 1px solid rgba(255,255,255,.2);
+  box-shadow: 0 8px 18px rgba(184,138,24,.2);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.mu-student-main .mu-dashboard-primary:hover,
+.mu-student-main .mu-dashboard-email button:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(184,138,24,.27); }
+.mu-student-main .mu-dashboard-secondary {
+  border-color: rgba(232,199,102,.65) !important;
+  color: #FFF2C6 !important;
+}
+.mu-student-main .mu-dashboard-link-card {
+  position: relative;
+  overflow: hidden;
+  background: #fff !important;
+  border: 1px solid #E7E0D2 !important;
+  box-shadow: 0 7px 22px rgba(11,31,58,.055);
+  transition: transform .24s ease, border-color .24s ease, box-shadow .24s ease;
+}
+.mu-student-main .mu-dashboard-link-card:nth-child(2) { animation-delay: .05s; }
+.mu-student-main .mu-dashboard-link-card:nth-child(3) { animation-delay: .1s; }
+.mu-student-main .mu-dashboard-link-card:nth-child(4) { animation-delay: .15s; }
+.mu-student-main .mu-dashboard-link-card:nth-child(5) { animation-delay: .2s; }
+.mu-student-main .mu-dashboard-link-card:nth-child(6) { animation-delay: .25s; }
+.mu-student-main .mu-dashboard-link-card:nth-child(7) { animation-delay: .3s; }
+.mu-student-main .mu-dashboard-link-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: linear-gradient(#E8C766,#A77C17);
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform .24s ease;
+}
+.mu-student-main .mu-dashboard-link-card:hover {
+  transform: translateY(-5px);
+  border-color: rgba(201,162,39,.65) !important;
+  box-shadow: 0 16px 32px rgba(11,31,58,.11);
+}
+.mu-student-main .mu-dashboard-link-card:hover::before { transform: scaleY(1); }
+.mu-student-main .mu-dashboard-card-icon {
+  background: #F5F0E3 !important;
+  color: #8B6918 !important;
+}
+.mu-student-main .mu-dashboard-card-tag { color: #8B6918 !important; }
+.mu-student-main .mu-dashboard-quote {
+  border-color: rgba(201,162,39,.45) !important;
+  background: linear-gradient(120deg,#102B4A,#071426) !important;
+  color: #fff !important;
+}
+.mu-student-main .mu-auth-page {
+  background: radial-gradient(ellipse at 12% 10%,rgba(201,162,39,.12),transparent 38%), var(--mu-student-cream);
+}
+.mu-student-main .mu-auth-card,
+.mu-student-main .mu-password-page .auth-card {
+  border: 1px solid #E8DFCC !important;
+  border-top: 3px solid var(--mu-student-gold) !important;
+  border-radius: 20px !important;
+  background: #fff !important;
+  box-shadow: 0 18px 48px rgba(11,31,58,.10) !important;
+}
+.mu-student-main .mu-auth-card h1,
+.mu-student-main .mu-password-page h1 { color: var(--mu-student-navy) !important; }
+.mu-student-main .auth-card input,
+.mu-student-main .auth-card select,
+.mu-student-main .auth-card textarea {
+  border-color: #DCD5C7 !important;
+  background: #FFFEFC !important;
+  transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+.mu-student-main .auth-card input:focus,
+.mu-student-main .auth-card select:focus,
+.mu-student-main .auth-card textarea:focus {
+  border-color: var(--mu-student-gold) !important;
+  box-shadow: 0 0 0 3px rgba(201,162,39,.14) !important;
+  background: #fff !important;
+}
+.mu-student-main .auth-card .btn.primary,
+.mu-student-main .mu-auth-submit {
+  border: 0 !important;
+  background: linear-gradient(135deg,#DCC05F,#B58A1B) !important;
+  color: #071426 !important;
+  box-shadow: 0 8px 20px rgba(181,138,27,.2);
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+.mu-student-main .auth-card .btn.primary:hover,
+.mu-student-main .mu-auth-submit:hover { transform: translateY(-2px); box-shadow: 0 12px 25px rgba(181,138,27,.28); filter: saturate(1.08); }
+.mu-student-main a:not(.mu-dashboard-primary):not(.mu-dashboard-secondary) { text-underline-offset: 3px; }
+.mu-student-footer {
+  background: #071426 !important;
+  border-top: 2px solid #C9A227 !important;
+  color: #E7ECF3 !important;
+}
+.mu-student-footer a { transition: color .2s ease; }
+.mu-student-footer a:hover { color: #E8C766 !important; }
+@keyframes mu-student-crest-in {
+  from { opacity: 0; transform: rotate(-18deg) scale(.65); }
+  to { opacity: 1; transform: rotate(0) scale(1); }
+}
+@keyframes mu-student-rise-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes mu-student-emblem-float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+@media (max-width: 760px) {
+  .mu-student-header { padding-left: 16px !important; padding-right: 16px !important; }
+  .mu-student-header .nav { background: #071426 !important; border-color: rgba(201,162,39,.4) !important; }
+  .mu-student-header .brand::before { width: 30px; height: 30px; margin-right: 8px; }
+  .mu-student-main .mu-dashboard-link-card:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mu-student-header .brand::before,
+  .mu-student-main .mu-dashboard-emblem-ring { animation: none !important; }
+  .mu-student-main .mu-dashboard-welcome,
+  .mu-student-main .mu-dashboard-overview,
+  .mu-student-main .mu-dashboard-links,
+  .mu-student-main .mu-dashboard-quote,
+  .mu-student-main .mu-auth-card,
+  .mu-student-main .mu-password-page .auth-card { animation: none !important; }
+  .mu-student-main *, .mu-student-header * { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
